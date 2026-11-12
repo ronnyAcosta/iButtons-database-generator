@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Dirección visual: panel de instrumento sobre papel cálido. Tinta azul oscura
+ * para el texto y las acciones, y el color reservado para el significado:
+ * verde = conectado / llave nueva, rojo = duplicada o destructivo (igual que
+ * los LED del lector), ámbar = aviso.
+ */
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.955 0.008 85);
+  --foreground: oklch(0.22 0.015 260);
+  --card: oklch(0.988 0.004 85);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.003 85);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.27 0.035 260);
+  --primary-foreground: oklch(0.985 0.004 85);
+  --secondary: oklch(0.925 0.01 85);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.935 0.009 85);
+  --muted-foreground: oklch(0.47 0.015 260);
+  --accent: oklch(0.915 0.012 85);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.19 27);
+  --border: oklch(0.87 0.012 85);
+  --input: oklch(0.82 0.014 85);
+  --ring: oklch(0.55 0.12 160);
+
+  --success: oklch(0.5 0.13 155);
+  --success-soft: oklch(0.94 0.045 155);
+  --warning: oklch(0.5 0.12 65);
+  --warning-soft: oklch(0.95 0.05 85);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
+  --animate-row-flash: row-flash 1.6s ease-out;
+  --animate-led-pulse: led-pulse 2s ease-in-out infinite;
+
+  @keyframes row-flash {
+    from {
+      background-color: var(--success-soft);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes led-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Es una app de escritorio: el texto de la interfaz no se selecciona al arrastrar. */
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [data-selectable] {
+    user-select: text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
