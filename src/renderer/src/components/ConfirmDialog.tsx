@@ -19,12 +19,12 @@ export interface ConfirmRequest {
 }
 
 interface ConfirmDialogProps {
-  /** Lo que se está pidiendo confirmar, o null si el diálogo está cerrado. */
+  /** What is being confirmed, or null if the dialog is closed. */
   request: ConfirmRequest | null
   onClose(): void
 }
 
-/** Un solo diálogo de confirmación para toda la app (reemplaza al `confirm` del navegador). */
+/** A single confirmation dialog for the whole app (replaces the browser's `confirm`). */
 export function ConfirmDialog({ request, onClose }: ConfirmDialogProps): React.JSX.Element {
   return (
     <AlertDialog open={request !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>

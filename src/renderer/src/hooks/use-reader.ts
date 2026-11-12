@@ -5,7 +5,7 @@ import { CLOSED_PORT_STATUS, type PortStatus, type ReaderPort } from '@shared/ip
 export interface ReaderState {
   ports: ReaderPort[]
   status: PortStatus
-  /** Puerto elegido en el selector (o el único lector detectado). */
+  /** Port chosen in the selector (or the only reader detected). */
   selectedPath: string
   isBusy: boolean
   selectPort(path: string): void
@@ -14,8 +14,8 @@ export interface ReaderState {
 }
 
 /**
- * Estado del lector visto desde el renderer. Todo llega por `window.api`:
- * las peticiones con `invoke` y los cambios como eventos que empuja main.
+ * Reader state as seen from the renderer. Everything goes through `window.api`:
+ * requests use `invoke`, and changes arrive as events pushed by main.
  */
 export function useReader(onKeyRead: (id: string) => void): ReaderState {
   const [ports, setPorts] = useState<ReaderPort[]>([])
@@ -23,7 +23,7 @@ export function useReader(onKeyRead: (id: string) => void): ReaderState {
   const [chosenPath, setChosenPath] = useState('')
   const [isBusy, setIsBusy] = useState(false)
 
-  // La suscripción se hace una sola vez; el ref le da siempre el callback actual.
+  // The subscription is made only once; the ref always gives it the current callback.
   const onKeyReadRef = useRef(onKeyRead)
   useEffect(() => {
     onKeyReadRef.current = onKeyRead
@@ -53,7 +53,7 @@ export function useReader(onKeyRead: (id: string) => void): ReaderState {
     }
   }, [])
 
-  // Si el puerto elegido desaparece, se cae al primer lector real que haya.
+  // If the chosen port disappears, fall back to the first real reader available.
   const selectedPath = ports.some((port) => port.path === chosenPath)
     ? chosenPath
     : (ports.find((port) => !port.isSimulator)?.path ?? '')

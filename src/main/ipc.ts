@@ -6,7 +6,7 @@ import type { ReaderService } from './serial/reader'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
 
-// Lo que llega del renderer se valida igual que cualquier dato externo.
+// Whatever comes from the renderer is validated like any other external data.
 const portPathSchema = z.string().min(1).max(260)
 const ackSchema = z.boolean()
 const saveFileSchema = z.object({
@@ -24,8 +24,8 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Registra un canal de petición/respuesta. Los errores no se lanzan a través
- * de IPC: se devuelven como `{ ok: false, error }` para que la UI los muestre.
+ * Registers a request/response channel. Errors are not thrown across IPC:
+ * they are returned as `{ ok: false, error }` so the UI can show them.
  */
 function handle<T>(channel: string, handler: (payload: unknown) => Promise<T>): void {
   ipcMain.handle(channel, async (_event, payload: unknown): Promise<IpcResult<T>> => {

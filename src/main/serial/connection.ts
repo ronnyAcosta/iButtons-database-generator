@@ -1,13 +1,13 @@
 import { SerialPort } from 'serialport'
 
-/** Lo que una conexión le avisa a quien la usa. */
+/** What a connection reports to whoever uses it. */
 export interface ConnectionEvents {
   onData(chunk: string): void
-  /** `error` es null cuando el cierre lo pidió la app. */
+  /** `error` is null when the app itself requested the close. */
   onClosed(error: string | null): void
 }
 
-/** Interfaz común del lector real y del simulador. */
+/** Interface shared by the real reader and the simulator. */
 export interface ReaderConnection {
   readonly path: string
   open(): Promise<void>
@@ -17,7 +17,7 @@ export interface ReaderConnection {
 
 const READER_BAUD_RATE = 115200
 
-/** Conexión con el lector físico: 115200 8N1. */
+/** Connection to the physical reader: 115200 8N1. */
 export function createSerialConnection(path: string, events: ConnectionEvents): ReaderConnection {
   const port = new SerialPort({
     path,
@@ -29,8 +29,8 @@ export function createSerialConnection(path: string, events: ConnectionEvents): 
   })
   let closedByApp = false
 
-  // Los listeners se registran una sola vez por conexión. La app vieja los
-  // volvía a registrar en cada apertura y terminaba recibiendo cada ID repetido.
+  // Listeners are registered once per connection. The old app registered them
+  // again on every open and ended up receiving each ID several times.
   port.on('data', (data: Buffer) => events.onData(data.toString('latin1')))
   port.on('close', (error: (Error & { disconnected?: boolean }) | null) => {
     if (closedByApp) {
@@ -39,7 +39,7 @@ export function createSerialConnection(path: string, events: ConnectionEvents): 
       events.onClosed(error?.disconnected ? 'El lector se desconectó.' : describe(error))
     }
   })
-  // Sin este listener, un error del puerto tumbaría el proceso main.
+  // Without this listener, a port error would crash the main process.
   port.on('error', () => undefined)
 
   return {

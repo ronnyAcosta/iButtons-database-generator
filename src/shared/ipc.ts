@@ -1,24 +1,24 @@
 /**
- * Contrato entre el proceso main y el renderer. Lo importan los tres lados
- * (main, preload y renderer), así que aquí solo van tipos y constantes.
+ * Contract between the main process and the renderer. All three sides import
+ * it (main, preload and renderer), so only types and constants belong here.
  */
 
-/** Nombres de los canales IPC. */
+/** IPC channel names. */
 export const IPC = {
-  // Petición con respuesta (ipcRenderer.invoke ↔ ipcMain.handle)
+  // Request with response (ipcRenderer.invoke ↔ ipcMain.handle)
   listPorts: 'serial:list-ports',
   openPort: 'serial:open',
   closePort: 'serial:close',
   sendAck: 'serial:ack',
   saveFile: 'file:save',
-  // Eventos que main empuja al renderer (webContents.send → ipcRenderer.on)
+  // Events main pushes to the renderer (webContents.send → ipcRenderer.on)
   portsChanged: 'serial:ports-changed',
   portStatus: 'serial:status',
   keyRead: 'serial:key-read'
 } as const
 
 export interface ReaderPort {
-  /** Ruta del puerto, por ejemplo "COM5". */
+  /** Port path, for example "COM5". */
   path: string
   label: string
   isSimulator: boolean
@@ -27,7 +27,7 @@ export interface ReaderPort {
 export interface PortStatus {
   isOpen: boolean
   path: string | null
-  /** Motivo cuando el puerto se cerró solo (desconexión o error); si no, null. */
+  /** Reason when the port closed on its own (disconnection or error); otherwise null. */
   error: string | null
 }
 
@@ -47,18 +47,18 @@ export interface SaveFileRequest {
 }
 
 export interface SaveFileResult {
-  /** Ruta donde se guardó, o null si el usuario canceló el diálogo. */
+  /** Path the file was saved to, or null if the user cancelled the dialog. */
   filePath: string | null
 }
 
 export type Unsubscribe = () => void
 
-/** Lo que el preload expone al renderer como `window.api`. */
+/** What the preload exposes to the renderer as `window.api`. */
 export interface ReaderApi {
   listPorts(): Promise<IpcResult<ReaderPort[]>>
   openPort(path: string): Promise<IpcResult<PortStatus>>
   closePort(): Promise<IpcResult<PortStatus>>
-  /** Le responde al lector: `true` = llave nueva (LED verde), `false` = duplicada (LED rojo). */
+  /** Replies to the reader: `true` = new key (green LED), `false` = duplicate (red LED). */
   sendAck(isNewKey: boolean): Promise<IpcResult<null>>
   saveFile(request: SaveFileRequest): Promise<IpcResult<SaveFileResult>>
   onPortsChanged(callback: (ports: ReaderPort[]) => void): Unsubscribe

@@ -11,8 +11,8 @@ export interface AddKeysResult {
 }
 
 /**
- * Agrega IDs a la lista sin repetir ninguno y dice cuáles entraron y cuáles ya
- * estaban. La UI lo usa para decidir qué avisar; el reducer, para el estado.
+ * Adds IDs to the list without repeating any, and reports which ones were added
+ * and which were already there. The UI uses it for notices; the reducer, for state.
  */
 export function addKeys(current: readonly string[], incoming: readonly string[]): AddKeysResult {
   const seen = new Set(current)

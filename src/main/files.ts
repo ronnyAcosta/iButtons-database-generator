@@ -2,7 +2,7 @@ import { writeFile } from 'fs/promises'
 import { BrowserWindow, dialog } from 'electron'
 import type { SaveFileRequest, SaveFileResult } from '@shared/ipc'
 
-/** Muestra el diálogo nativo "Guardar como" y escribe los bytes en la ruta elegida. */
+/** Shows the native "Save as" dialog and writes the bytes to the chosen path. */
 export async function saveFile(
   window: BrowserWindow,
   request: SaveFileRequest

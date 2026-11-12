@@ -5,7 +5,7 @@ export const ID_BYTE_LENGTH = 8
 export const ID_HEX_LENGTH = ID_BYTE_LENGTH * 2
 export const DS1990A_FAMILY_CODE = 0x01
 
-/** Un ID tal como se guarda en el estado: 16 caracteres hex en minúsculas. */
+/** An ID as stored in state: 16 lowercase hex characters. */
 export const ibuttonIdSchema = z.string().regex(/^[0-9a-f]{16}$/)
 
 export type ManualInputError = 'empty' | 'invalid-chars' | 'incomplete'
@@ -24,7 +24,7 @@ export function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-/** Corta una cadena hex en IDs de 16 caracteres. */
+/** Splits a hex string into 16-character IDs. */
 export function splitIds(hex: string): string[] {
   const ids: string[] = []
   for (let i = 0; i < hex.length; i += ID_HEX_LENGTH) {
@@ -34,8 +34,8 @@ export function splitIds(hex: string): string[] {
 }
 
 /**
- * Interpreta lo que el usuario escribe a mano: uno o varios IDs concatenados.
- * Los espacios y saltos de línea se ignoran.
+ * Parses what the user types by hand: one or several concatenated IDs.
+ * Spaces and line breaks are ignored.
  */
 export function parseManualInput(input: string): ManualInputResult {
   const hex = input.replace(/\s+/g, '').toLowerCase()
@@ -48,11 +48,11 @@ export function parseManualInput(input: string): ManualInputResult {
 }
 
 /**
- * Indica si el ID parece una llave DS1990A legítima: CRC8 Dallas correcto y
- * family code 01.
+ * Tells whether the ID looks like a genuine DS1990A key: correct Dallas CRC8
+ * and family code 01.
  *
- * El lector imprime la ROM al revés (CRC8 primero, family code al final), así
- * que se invierte para volver al orden 1-Wire antes de calcular el CRC8.
+ * The reader prints the ROM reversed (CRC8 first, family code last), so it is
+ * reversed back to 1-Wire order before calculating the CRC8.
  */
 export function isVerifiedDs1990a(id: string): boolean {
   if (!ibuttonIdSchema.safeParse(id).success) return false

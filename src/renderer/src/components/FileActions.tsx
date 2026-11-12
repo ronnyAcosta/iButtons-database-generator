@@ -22,7 +22,7 @@ export function FileActions({
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0]
-    // Se limpia para poder volver a elegir el mismo archivo.
+    // Cleared so the same file can be picked again.
     event.target.value = ''
     if (file) onOpenFile(file)
   }

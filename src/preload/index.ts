@@ -1,12 +1,12 @@
 /**
- * PRELOAD: corre antes que la página, con acceso a `ipcRenderer`. Su trabajo
- * es exponerle al renderer una API pequeña (`window.api`) en vez del
- * `ipcRenderer` completo, que le permitiría invocar cualquier canal.
+ * PRELOAD: runs before the page, with access to `ipcRenderer`. Its job is to
+ * expose a small API (`window.api`) to the renderer instead of the full
+ * `ipcRenderer`, which would let it invoke any channel.
  */
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC, type ReaderApi, type Unsubscribe } from '@shared/ipc'
 
-/** Suscribe a un evento que empuja main y devuelve cómo desuscribirse. */
+/** Subscribes to an event pushed by main and returns how to unsubscribe. */
 function subscribe<T>(channel: string, callback: (payload: T) => void): Unsubscribe {
   const listener = (_event: IpcRendererEvent, payload: T): void => callback(payload)
   ipcRenderer.on(channel, listener)

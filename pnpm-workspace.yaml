@@ -1,9 +1,9 @@
-# pnpm bloquea por defecto los scripts de instalación de las dependencias.
-# Aquí se autoriza solo lo que la app necesita.
+# pnpm blocks dependencies' install scripts by default.
+# Only what the app needs is allowed here.
 allowBuilds:
-  # serialport trae binarios precompilados (prebuilds N-API) que se cargan en
-  # tiempo de ejecución; su script de instalación no hace falta.
+  # serialport ships prebuilt binaries (N-API prebuilds) that are loaded at
+  # runtime; its install script is not needed.
   '@serialport/bindings-cpp': false
   esbuild: true
-  # Solo hace falta para instaladores Squirrel; este proyecto usa NSIS.
+  # Only needed for Squirrel installers; this project uses NSIS.
   electron-winstaller: false

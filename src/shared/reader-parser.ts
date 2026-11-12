@@ -1,7 +1,7 @@
-/** El lector termina cada ID con este carácter (sin salto de línea). */
+/** The reader ends every ID with this character (no line break). */
 export const READER_DELIMITER = '*'
 
-/** Byte que se le responde al lector: enciende el LED verde o el rojo. */
+/** Byte sent back to the reader: turns on the green or the red LED. */
 export const ACK_NEW_KEY = 0x00
 export const ACK_DUPLICATE_KEY = 0x01
 
@@ -10,7 +10,7 @@ const MAX_PENDING_LENGTH = 256
 
 export interface ReaderBufferSplit {
   ids: string[]
-  /** Texto que quedó después del último delimitador; se antepone al siguiente trozo. */
+  /** Text left after the last delimiter; it is prepended to the next chunk. */
   rest: string
 }
 
@@ -20,18 +20,18 @@ export interface LastRead {
 }
 
 /**
- * Saca el ID de un fragmento recibido entre dos delimitadores.
+ * Extracts the ID from a fragment received between two delimiters.
  *
- * El firmware manda sus errores ("CRC invalid", "not DS1990A") con salto de
- * línea pero sin delimitador, así que quedan pegados delante del siguiente ID.
- * Por eso se toman solo los últimos 16 caracteres hex.
+ * The firmware sends its errors ("CRC invalid", "not DS1990A") with a line
+ * break but no delimiter, so they end up glued in front of the next ID.
+ * That is why only the last 16 hex characters are taken.
  */
 export function extractIdFromFragment(fragment: string): string | null {
   const match = TRAILING_ID.exec(fragment.replace(/\s+/g, ''))
   return match ? match[0].toLowerCase() : null
 }
 
-/** Separa lo acumulado del puerto serial en IDs completos y el resto pendiente. */
+/** Splits the data buffered from the serial port into complete IDs and the pending rest. */
 export function splitReaderBuffer(buffer: string): ReaderBufferSplit {
   const fragments = buffer.split(READER_DELIMITER)
   const rest = fragments[fragments.length - 1].slice(-MAX_PENDING_LENGTH)
@@ -45,8 +45,8 @@ export function splitReaderBuffer(buffer: string): ReaderBufferSplit {
 }
 
 /**
- * Mientras la llave sigue apoyada, el lector la reenvía cada ~0,5–1,5 s.
- * Esas lecturas seguidas del mismo ID se ignoran.
+ * While the key stays on the reader, it is resent every ~0.5–1.5 s.
+ * Those consecutive reads of the same ID are ignored.
  */
 export function isRepeatedRead(
   last: LastRead | null,

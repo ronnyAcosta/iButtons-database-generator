@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { crc8Dallas } from './crc8'
 import { bytesToHex, hexToBytes, isVerifiedDs1990a, parseManualInput } from './ibutton'
 
-/** Arma un ID con CRC8 válido en el orden en que lo imprime el lector. */
+/** Builds an ID with a valid CRC8 in the order the reader prints it. */
 function buildReaderId(familyCode: number, serial: number[]): string {
   const romWithoutCrc = new Uint8Array([familyCode, ...serial])
   const rom = [...romWithoutCrc, crc8Dallas(romWithoutCrc)]

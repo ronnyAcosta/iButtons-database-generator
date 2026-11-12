@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-// Versión para navegador de ExcelJS (la entrada por defecto del paquete es la de Node).
+// Browser build of ExcelJS (the package's default entry point is the Node one).
 declare module 'exceljs/dist/exceljs.min.js' {
   import ExcelJS from 'exceljs'
   export default ExcelJS

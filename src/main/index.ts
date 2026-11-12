@@ -1,7 +1,7 @@
 /**
- * Proceso MAIN de Electron: es Node.js. Crea la ventana y es el único que
- * puede tocar el hardware (puerto serial) y el disco. La interfaz (React) vive
- * en otro proceso, el renderer, y habla con este por IPC.
+ * Electron MAIN process: this is Node.js. It creates the window and is the only
+ * one allowed to touch the hardware (serial port) and the disk. The UI (React)
+ * lives in another process, the renderer, and talks to this one over IPC.
  */
 import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
@@ -14,7 +14,7 @@ const APP_USER_MODEL_ID = 'com.ronnyacosta.driverid-database-generator'
 
 let mainWindow: BrowserWindow | null = null
 
-/** Manda un evento al renderer, si la ventana sigue viva. */
+/** Sends an event to the renderer, if the window is still alive. */
 function sendToRenderer(channel: string, payload: unknown): void {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, payload)
@@ -27,7 +27,7 @@ const reader = createReaderService(
     onStatus: (status) => sendToRenderer(IPC.portStatus, status),
     onKeyRead: (id) => sendToRenderer(IPC.keyRead, id)
   },
-  // El simulador solo aparece en desarrollo, o si se pide con la variable de entorno.
+  // The simulator only shows up in development, or when requested via the env variable.
   { includeSimulator: is.dev || process.env['DRIVERID_SIMULATOR'] === '1' }
 )
 
@@ -49,9 +49,9 @@ function createWindow(): BrowserWindow {
 
   window.on('ready-to-show', () => window.show())
 
-  // Si el renderer se recarga (por ejemplo con HMR), su estado vuelve a
-  // "puerto cerrado". Se cierra de verdad para que ambos lados coincidan y
-  // Windows no deje el puerto tomado ("Access denied" en el siguiente intento).
+  // If the renderer reloads (for example with HMR), its state goes back to
+  // "port closed". The port is actually closed so both sides agree and Windows
+  // does not keep it locked ("Access denied" on the next attempt).
   window.webContents.on('did-start-loading', () => void reader.close().catch(() => undefined))
 
   window.webContents.setWindowOpenHandler((details) => {
@@ -76,7 +76,7 @@ function getMainWindow(): BrowserWindow {
 void app.whenReady().then(() => {
   electronApp.setAppUserModelId(APP_USER_MODEL_ID)
 
-  // F12 abre DevTools en desarrollo; en producción se ignora Ctrl+R.
+  // F12 opens DevTools in development; Ctrl+R is ignored in production.
   app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window))
 
   registerIpcHandlers(reader, getMainWindow)
@@ -86,8 +86,8 @@ void app.whenReady().then(() => {
 
 app.on('window-all-closed', () => app.quit())
 
-// Antes de salir se cierra el puerto. `before-quit` no espera promesas, así
-// que se cancela la salida, se cierra y se vuelve a pedir.
+// The port is closed before quitting. `before-quit` does not wait for promises,
+// so the quit is cancelled, the port is closed, and the quit is requested again.
 let isPortReleased = false
 app.on('before-quit', (event) => {
   if (isPortReleased) return

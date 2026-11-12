@@ -2,7 +2,7 @@ import { crc16xmodem } from './crc16'
 import { bytesToHex, hexToBytes, ibuttonIdSchema, ID_BYTE_LENGTH, splitIds } from './ibutton'
 
 /**
- * Formato del archivo (contrato con el LMU, no cambiar):
+ * File format (contract with the LMU, do not change):
  *
  *   [ID 1: 8 bytes][ID 2: 8 bytes] … [ID N: 8 bytes][CRC16-XMODEM: 2 bytes, big-endian]
  */
@@ -28,8 +28,8 @@ export function encodeDatabase(ids: readonly string[]): Uint8Array {
 }
 
 /**
- * Lee un archivo de base de datos. El CRC se descarta (se recalcula al generar),
- * pero se informa si no coincidía para poder avisar sin bloquear.
+ * Reads a database file. The CRC is discarded (it is recalculated on generate),
+ * but a mismatch is reported so the UI can warn without blocking.
  */
 export function decodeDatabase(bytes: Uint8Array): DecodeResult {
   if (bytes.length % ID_BYTE_LENGTH !== CRC_BYTE_LENGTH) {

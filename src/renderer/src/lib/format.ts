@@ -1,4 +1,4 @@
-/** Muestra un ID en mayúsculas y separado por bytes: "A7 00 00 12 34 56 AB 01". */
+/** Shows an ID in uppercase, split by bytes: "A7 00 00 12 34 56 AB 01". */
 export function formatId(id: string): string {
   return (id.toUpperCase().match(/.{1,2}/g) ?? []).join(' ')
 }

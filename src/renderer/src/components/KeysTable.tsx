@@ -16,7 +16,7 @@ import { cn } from '@renderer/lib/utils'
 import { isVerifiedDs1990a } from '@shared/ibutton'
 
 interface KeyRow {
-  /** Posición en la lista completa, desde 1 (no cambia al filtrar). */
+  /** Position in the full list, starting at 1 (does not change when filtering). */
   position: number
   id: string
   isVerified: boolean
@@ -24,16 +24,16 @@ interface KeyRow {
 
 interface KeysTableProps {
   keys: readonly string[]
-  /** Última llave agregada: se resalta y se lleva a la vista. */
+  /** Last key added: it is highlighted and scrolled into view. */
   highlightedId: string | null
   onRemove(id: string): void
 }
 
-// TanStack Table v9 pide `features` y `columns` estables (fuera del componente).
+// TanStack Table v9 needs stable `features` and `columns` (outside the component).
 const features = tableFeatures({})
 const columnHelper = createColumnHelper<typeof features, KeyRow>()
 
-/** Ancho y alineación de cada columna (encabezado y celdas). */
+/** Width and alignment of each column (header and cells). */
 const COLUMN_LAYOUT: Record<string, string> = {
   position: 'w-16 pl-6 text-right',
   id: '',
@@ -41,7 +41,7 @@ const COLUMN_LAYOUT: Record<string, string> = {
   actions: 'w-14 pr-4 text-right'
 }
 
-/** Tipografía que solo llevan las celdas. */
+/** Typography applied only to cells. */
 const CELL_TEXT: Record<string, string> = {
   position: 'font-mono text-muted-foreground tabular-nums',
   id: 'font-mono text-[0.95rem] tracking-wide'

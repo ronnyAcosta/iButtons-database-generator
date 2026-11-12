@@ -4,9 +4,9 @@ import { READER_DELIMITER } from '@shared/reader-parser'
 import type { ConnectionEvents, ReaderConnection } from './connection'
 
 /**
- * Lector falso para desarrollar sin el hardware. Imita al firmware: manda cada
- * ID como 16 hex en minúsculas seguidos de '*', lo repite mientras la llave
- * "sigue apoyada" y a veces antepone una línea de error sin delimitador.
+ * Fake reader for developing without the hardware. It mimics the firmware: it
+ * sends each ID as 16 lowercase hex characters followed by '*', repeats it while
+ * the key "stays on the reader", and sometimes prepends an undelimited error line.
  */
 export const SIMULATOR_PATH = 'SIMULADOR'
 
@@ -21,7 +21,7 @@ function randomReaderId(): string {
   const serial = Array.from({ length: SERIAL_BYTE_LENGTH }, () => Math.floor(Math.random() * 256))
   const romWithoutCrc = Uint8Array.of(DS1990A_FAMILY_CODE, ...serial)
   const rom = Uint8Array.of(...romWithoutCrc, crc8Dallas(romWithoutCrc))
-  // El lector imprime la ROM de addr[7] a addr[0].
+  // The reader prints the ROM from addr[7] to addr[0].
   return bytesToHex(rom.reverse())
 }
 
@@ -58,7 +58,7 @@ export function createSimulatorConnection(events: ConnectionEvents): ReaderConne
       timer = null
       events.onClosed(null)
     },
-    // El lector real enciende un LED; aquí no hay nada que hacer.
+    // The real reader turns on an LED; there is nothing to do here.
     writeByte: async () => undefined
   }
 }

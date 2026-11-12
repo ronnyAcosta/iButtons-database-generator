@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 
 interface PanelProps {
-  /** Número de paso que se muestra junto al título. */
+  /** Step number shown next to the title. */
   step: string
   title: string
   children: ReactNode
 }
 
-/** Bloque de la columna de controles: número de paso, título y contenido. */
+/** Block in the controls column: step number, title and content. */
 export function Panel({ step, title, children }: PanelProps): React.JSX.Element {
   return (
     <section className="border-b border-border px-5 py-5 last:border-b-0">

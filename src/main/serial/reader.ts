@@ -4,7 +4,7 @@ import { ACK_DUPLICATE_KEY, ACK_NEW_KEY, splitReaderBuffer } from '@shared/reade
 import { createSerialConnection, type ReaderConnection } from './connection'
 import { createSimulatorConnection, SIMULATOR_PATH } from './simulator'
 
-/** VID del chip USB-serial CH340 que lleva el lector. */
+/** VID of the CH340 USB-serial chip used by the reader. */
 const CH340_VENDOR_ID = '1a86'
 const PORT_POLL_INTERVAL_MS = 2000
 
@@ -20,7 +20,7 @@ export interface ReaderService {
   close(): Promise<PortStatus>
   sendAck(isNewKey: boolean): Promise<void>
   startWatchingPorts(): void
-  /** Deja de vigilar y cierra el puerto. Se llama al salir de la app. */
+  /** Stops watching and closes the port. Called when the app quits. */
   dispose(): Promise<void>
 }
 
@@ -29,8 +29,8 @@ interface ReaderServiceOptions {
 }
 
 /**
- * Único dueño del puerto serial. Solo existe una conexión a la vez, y vive
- * aquí, en el proceso main: el renderer nunca toca `serialport`.
+ * Sole owner of the serial port. Only one connection exists at a time, and it
+ * lives here, in the main process: the renderer never touches `serialport`.
  */
 export function createReaderService(
   events: ReaderServiceEvents,
@@ -59,7 +59,7 @@ export function createReaderService(
   }
 
   function handleClosed(source: ReaderConnection, error: string | null): void {
-    // Un cierre tardío de una conexión anterior no debe pisar a la actual.
+    // A late close from a previous connection must not clobber the current one.
     if (connection !== source) return
     connection = null
     pending = ''
@@ -115,7 +115,7 @@ export function createReaderService(
       lastPortsSnapshot = snapshot
       events.onPortsChanged(ports)
     } catch {
-      // Un fallo puntual al listar no es grave: se reintenta en el siguiente ciclo.
+      // A one-off failure while listing is harmless: it is retried on the next cycle.
     }
   }
 

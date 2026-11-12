@@ -17,7 +17,7 @@ const ERROR_MESSAGES: Record<ManualInputError, string> = {
   incomplete: `Cada ID tiene ${ID_HEX_LENGTH} caracteres; faltan caracteres para completar el último.`
 }
 
-/** Deja solo caracteres hex, como hacía la app vieja al escribir. */
+/** Keeps only hex characters, as the old app did while typing. */
 function keepHexOnly(value: string): string {
   return value.replace(/[^0-9a-fA-F]/g, '').toUpperCase()
 }

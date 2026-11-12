@@ -1,9 +1,9 @@
-/** Polinomio x^8 + x^5 + x^4 + 1 en su forma reflejada. */
+/** Polynomial x^8 + x^5 + x^4 + 1 in its reflected form. */
 const REFLECTED_POLYNOMIAL = 0x8c
 
 /**
- * CRC8 Dallas/Maxim (1-Wire). Cada iButton lo trae en el último byte de su ROM,
- * calculado sobre los 7 bytes anteriores (family code + número de serie).
+ * Dallas/Maxim CRC8 (1-Wire). Every iButton carries it in the last byte of its ROM,
+ * calculated over the previous 7 bytes (family code + serial number).
  */
 export function crc8Dallas(bytes: Uint8Array): number {
   let crc = 0

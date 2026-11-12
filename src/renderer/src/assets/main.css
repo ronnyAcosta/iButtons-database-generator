@@ -2,10 +2,10 @@
 @import 'tw-animate-css';
 
 /*
- * Dirección visual: panel de instrumento sobre papel cálido. Tinta azul oscura
- * para el texto y las acciones, y el color reservado para el significado:
- * verde = conectado / llave nueva, rojo = duplicada o destructivo (igual que
- * los LED del lector), ámbar = aviso.
+ * Visual direction: an instrument panel on warm paper. Dark blue ink for text
+ * and actions, with color reserved for meaning:
+ * green = connected / new key, red = duplicate or destructive (same as the
+ * reader's LEDs), amber = warning.
  */
 :root {
   --radius: 0.5rem;
@@ -104,7 +104,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    /* Es una app de escritorio: el texto de la interfaz no se selecciona al arrastrar. */
+    /* This is a desktop app: interface text is not selected when dragging. */
     user-select: none;
   }
 

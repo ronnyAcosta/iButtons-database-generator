@@ -20,7 +20,7 @@ import { isVerifiedDs1990a } from '@shared/ibutton'
 import type { FileFilter } from '@shared/ipc'
 import { isRepeatedRead, type LastRead } from '@shared/reader-parser'
 
-/** Tiempo durante el cual la misma llave, aún apoyada, se ignora en silencio. */
+/** How long the same key, still on the reader, is silently ignored. */
 const REPEATED_READ_WINDOW_MS = 3000
 
 const DATABASE_FILTERS: FileFilter[] = [
@@ -39,8 +39,8 @@ function App(): React.JSX.Element {
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
-  // Las lecturas del lector llegan fuera del ciclo de render: se consulta la
-  // lista más reciente por ref para no decidir con un estado viejo.
+  // Reads from the reader arrive outside the render cycle: the latest list is
+  // checked through a ref so the decision is never made on stale state.
   const keysRef = useRef(keys)
   const lastReadRef = useRef<LastRead | null>(null)
   useEffect(() => {
@@ -64,7 +64,7 @@ function App(): React.JSX.Element {
       toast.warning('Esa llave ya está en la lista', { description: formatId(id) })
     }
 
-    // El lector enciende el LED verde o el rojo según este byte.
+    // The reader turns on the green or the red LED depending on this byte.
     void window.api.sendAck(isNewKey)
   }, [])
 
@@ -224,7 +224,7 @@ function App(): React.JSX.Element {
         </header>
 
         <div className="flex min-h-0 flex-1">
-          <aside className="w-[22.5rem] shrink-0 overflow-y-auto border-r border-border">
+          <aside className="w-90 shrink-0 overflow-y-auto border-r border-border">
             <ReaderPanel reader={reader} />
             <ManualEntry onAdd={handleManualAdd} />
             <FileActions
