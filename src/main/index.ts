@@ -10,7 +10,7 @@ import { IPC } from '@shared/ipc'
 import { registerIpcHandlers } from './ipc'
 import { createReaderService } from './serial/reader'
 
-const APP_USER_MODEL_ID = 'com.ronnyacosta.driverid-database-generator'
+const APP_USER_MODEL_ID = 'com.driverid.database-generator'
 
 /** Same as `--background` in main.css, so the window does not flash before the page paints. */
 const WINDOW_BACKGROUND = { light: '#f3f1ec', dark: '#16181d' }

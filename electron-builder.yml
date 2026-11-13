@@ -1,4 +1,4 @@
-appId: com.ronnyacosta.driverid-database-generator
+appId: com.driverid.database-generator
 productName: DriverID Database Generator
 directories:
   buildResources: build
