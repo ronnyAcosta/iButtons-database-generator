@@ -230,7 +230,7 @@ function EmptyState(): React.JSX.Element {
       <p className="font-display text-lg font-semibold">La lista está vacía</p>
       <p className="max-w-sm text-sm text-muted-foreground">
         Abre la base de datos que ya tiene el LMU, conecta el lector y apoya una llave, o escribe un
-        ID a mano.
+        ID a manualmente.
       </p>
     </div>
   )

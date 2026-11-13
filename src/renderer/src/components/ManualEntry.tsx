@@ -51,7 +51,7 @@ export function ManualEntry({ onAdd }: ManualEntryProps): React.JSX.Element {
   }
 
   return (
-    <Panel step="02" title="Agregar a mano">
+    <Panel step="02" title="Agregar manualmente">
       <form onSubmit={handleSubmit} noValidate>
         <Label htmlFor={inputId} className="sr-only">
           ID de la llave

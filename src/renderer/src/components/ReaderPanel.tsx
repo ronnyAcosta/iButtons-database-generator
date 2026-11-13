@@ -73,7 +73,7 @@ export function ReaderPanel({ reader }: ReaderPanelProps): React.JSX.Element {
         </div>
       ) : (
         <p className="rounded-md border border-dashed border-input px-3 py-2.5 text-sm text-muted-foreground">
-          No se detecta ningún lector. Conéctalo por USB y aparecerá aquí solo.
+          No se detecta ningún lector. Conéctalo por USB.
         </p>
       )}
 
