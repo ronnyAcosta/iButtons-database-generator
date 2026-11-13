@@ -7,3 +7,5 @@ out
 *.zip
 *.tsbuildinfo
 CLAUDE.md
+# Arduino reader simulator (local test tool, not part of the app)
+reader_simulator/
