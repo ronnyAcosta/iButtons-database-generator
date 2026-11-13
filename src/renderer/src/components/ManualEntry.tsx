@@ -5,9 +5,12 @@ import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
 import { countKeys } from '@renderer/lib/format'
 import { ID_HEX_LENGTH, parseManualInput, type ManualInputError } from '@shared/ibutton'
+import { KeyDraftPreview } from './KeyDraftPreview'
 import { Panel } from './Panel'
 
 interface ManualEntryProps {
+  /** Keys already in the list, to flag duplicates while typing. */
+  existingIds: ReadonlySet<string>
   onAdd(ids: string[]): void
 }
 
@@ -27,12 +30,14 @@ function describeProgress(length: number): string {
     return `${ID_HEX_LENGTH} caracteres hex por llave. Puedes pegar varias seguidas.`
   const complete = Math.floor(length / ID_HEX_LENGTH)
   const remainder = length % ID_HEX_LENGTH
-  if (remainder === 0)
-    return `${countKeys(complete)} lista${complete === 1 ? '' : 's'} para agregar.`
-  return `${remainder} de ${ID_HEX_LENGTH} caracteres${complete > 0 ? ` (después de ${countKeys(complete)})` : ''}.`
+  const ready = `${countKeys(complete)} lista${complete === 1 ? '' : 's'}`
+  if (remainder === 0) return `${ready} para agregar.`
+  const missing = ID_HEX_LENGTH - remainder
+  const missingText = `Falta${missing === 1 ? '' : 'n'} ${missing} caracter${missing === 1 ? '' : 'es'} en la última llave.`
+  return complete > 0 ? `${ready} · ${missingText}` : missingText
 }
 
-export function ManualEntry({ onAdd }: ManualEntryProps): React.JSX.Element {
+export function ManualEntry({ existingIds, onAdd }: ManualEntryProps): React.JSX.Element {
   const inputId = useId()
   const hintId = useId()
   const [value, setValue] = useState('')
@@ -75,6 +80,7 @@ export function ManualEntry({ onAdd }: ManualEntryProps): React.JSX.Element {
             <Plus /> Agregar
           </Button>
         </div>
+        <KeyDraftPreview value={value} existingIds={existingIds} />
         <p
           id={hintId}
           className={error ? 'mt-2 text-sm text-destructive' : 'mt-2 text-sm text-muted-foreground'}

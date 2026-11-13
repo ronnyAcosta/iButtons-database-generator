@@ -3,7 +3,7 @@
  * one allowed to touch the hardware (serial port) and the disk. The UI (React)
  * lives in another process, the renderer, and talks to this one over IPC.
  */
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, BrowserWindow, nativeTheme } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IPC } from '@shared/ipc'
@@ -11,6 +11,9 @@ import { registerIpcHandlers } from './ipc'
 import { createReaderService } from './serial/reader'
 
 const APP_USER_MODEL_ID = 'com.ronnyacosta.driverid-database-generator'
+
+/** Same as `--background` in main.css, so the window does not flash before the page paints. */
+const WINDOW_BACKGROUND = { light: '#f3f1ec', dark: '#16181d' }
 
 let mainWindow: BrowserWindow | null = null
 
@@ -40,7 +43,9 @@ function createWindow(): BrowserWindow {
     show: false,
     autoHideMenuBar: true,
     title: 'DriverID Database Generator',
-    backgroundColor: '#f3f1ec',
+    backgroundColor: nativeTheme.shouldUseDarkColors
+      ? WINDOW_BACKGROUND.dark
+      : WINDOW_BACKGROUND.light,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
@@ -48,6 +53,14 @@ function createWindow(): BrowserWindow {
   })
 
   window.on('ready-to-show', () => window.show())
+
+  // Keeps the native background in step with the theme (visible while resizing).
+  const syncBackground = (): void =>
+    window.setBackgroundColor(
+      nativeTheme.shouldUseDarkColors ? WINDOW_BACKGROUND.dark : WINDOW_BACKGROUND.light
+    )
+  nativeTheme.on('updated', syncBackground)
+  window.on('closed', () => nativeTheme.off('updated', syncBackground))
 
   // If the renderer reloads (for example with HMR), its state goes back to
   // "port closed". The port is actually closed so both sides agree and Windows

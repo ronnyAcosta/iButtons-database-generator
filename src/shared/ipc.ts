@@ -11,6 +11,7 @@ export const IPC = {
   closePort: 'serial:close',
   sendAck: 'serial:ack',
   saveFile: 'file:save',
+  setTheme: 'theme:set',
   // Events main pushes to the renderer (webContents.send → ipcRenderer.on)
   portsChanged: 'serial:ports-changed',
   portStatus: 'serial:status',
@@ -51,6 +52,11 @@ export interface SaveFileResult {
   filePath: string | null
 }
 
+/** Color theme chosen by the user; 'system' follows Windows. */
+export type ThemePreference = 'system' | 'light' | 'dark'
+
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark']
+
 export type Unsubscribe = () => void
 
 /** What the preload exposes to the renderer as `window.api`. */
@@ -61,6 +67,8 @@ export interface ReaderApi {
   /** Replies to the reader: `true` = new key (green LED), `false` = duplicate (red LED). */
   sendAck(isNewKey: boolean): Promise<IpcResult<null>>
   saveFile(request: SaveFileRequest): Promise<IpcResult<SaveFileResult>>
+  /** Tells main which theme to use (window title bar and `prefers-color-scheme`). */
+  setTheme(preference: ThemePreference): Promise<IpcResult<null>>
   onPortsChanged(callback: (ports: ReaderPort[]) => void): Unsubscribe
   onPortStatus(callback: (status: PortStatus) => void): Unsubscribe
   onKeyRead(callback: (id: string) => void): Unsubscribe

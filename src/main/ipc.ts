@@ -1,6 +1,6 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { z } from 'zod'
-import { IPC, type IpcResult } from '@shared/ipc'
+import { IPC, THEME_PREFERENCES, type IpcResult, type ThemePreference } from '@shared/ipc'
 import { saveFile } from './files'
 import type { ReaderService } from './serial/reader'
 
@@ -9,6 +9,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024
 // Whatever comes from the renderer is validated like any other external data.
 const portPathSchema = z.string().min(1).max(260)
 const ackSchema = z.boolean()
+const themeSchema = z.enum(THEME_PREFERENCES as [ThemePreference, ...ThemePreference[]])
 const saveFileSchema = z.object({
   defaultName: z.string().min(1).max(255),
   filters: z.array(
@@ -46,4 +47,10 @@ export function registerIpcHandlers(reader: ReaderService, getWindow: () => Brow
     return null
   })
   handle(IPC.saveFile, (payload) => saveFile(getWindow(), saveFileSchema.parse(payload)))
+  // `themeSource` changes the window's title bar and what the renderer sees in
+  // `prefers-color-scheme`; 'system' goes back to following Windows.
+  handle(IPC.setTheme, async (payload) => {
+    nativeTheme.themeSource = themeSchema.parse(payload)
+    return null
+  })
 }

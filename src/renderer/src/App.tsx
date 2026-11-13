@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { toast, Toaster } from 'sonner'
 import { ConfirmDialog, type ConfirmRequest } from '@renderer/components/ConfirmDialog'
 import { FileActions } from '@renderer/components/FileActions'
 import { KeysTable } from '@renderer/components/KeysTable'
 import { ManualEntry } from '@renderer/components/ManualEntry'
 import { ReaderPanel } from '@renderer/components/ReaderPanel'
+import { ThemeToggle } from '@renderer/components/ThemeToggle'
 import { TooltipProvider } from '@renderer/components/ui/tooltip'
 import { useReader } from '@renderer/hooks/use-reader'
+import { useTheme } from '@renderer/hooks/use-theme'
 import { buildKeysWorkbook } from '@renderer/lib/excel'
 import {
   countKeys,
@@ -38,6 +40,8 @@ function App(): React.JSX.Element {
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const theme = useTheme()
+  const existingIds = useMemo(() => new Set(keys), [keys])
 
   // Reads from the reader arrive outside the render cycle: the latest list is
   // checked through a ref so the decision is never made on stale state.
@@ -221,12 +225,15 @@ function App(): React.JSX.Element {
           <p className="text-sm text-muted-foreground">
             Base de datos de iButtons para dispositivos LMU
           </p>
+          <div className="ml-auto self-center">
+            <ThemeToggle preference={theme.preference} onChange={theme.setPreference} />
+          </div>
         </header>
 
         <div className="flex min-h-0 flex-1">
           <aside className="w-90 shrink-0 overflow-y-auto border-r border-border">
             <ReaderPanel reader={reader} />
-            <ManualEntry onAdd={handleManualAdd} />
+            <ManualEntry existingIds={existingIds} onAdd={handleManualAdd} />
             <FileActions
               hasKeys={keys.length > 0}
               isSaving={isSaving}
@@ -243,7 +250,7 @@ function App(): React.JSX.Element {
       </div>
 
       <ConfirmDialog request={confirmRequest} onClose={() => setConfirmRequest(null)} />
-      <Toaster position="bottom-right" richColors closeButton />
+      <Toaster position="bottom-right" theme={theme.resolvedTheme} richColors closeButton />
     </TooltipProvider>
   )
 }

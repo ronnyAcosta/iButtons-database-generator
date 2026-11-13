@@ -33,6 +33,22 @@ export function splitIds(hex: string): string[] {
   return ids
 }
 
+export interface ManualDraft {
+  /** IDs that already have their 16 characters. */
+  complete: string[]
+  /** Characters of the last, still incomplete ID ('' if none). */
+  partial: string
+}
+
+/** Splits what is being typed into complete IDs and the incomplete tail. */
+export function splitManualDraft(hex: string): ManualDraft {
+  const completeLength = hex.length - (hex.length % ID_HEX_LENGTH)
+  return {
+    complete: splitIds(hex.slice(0, completeLength)),
+    partial: hex.slice(completeLength)
+  }
+}
+
 /**
  * Parses what the user types by hand: one or several concatenated IDs.
  * Spaces and line breaks are ignored.

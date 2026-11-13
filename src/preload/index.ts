@@ -21,6 +21,7 @@ const api: ReaderApi = {
   closePort: () => ipcRenderer.invoke(IPC.closePort),
   sendAck: (isNewKey) => ipcRenderer.invoke(IPC.sendAck, isNewKey),
   saveFile: (request) => ipcRenderer.invoke(IPC.saveFile, request),
+  setTheme: (preference) => ipcRenderer.invoke(IPC.setTheme, preference),
   onPortsChanged: (callback) => subscribe(IPC.portsChanged, callback),
   onPortStatus: (callback) => subscribe(IPC.portStatus, callback),
   onKeyRead: (callback) => subscribe(IPC.keyRead, callback)

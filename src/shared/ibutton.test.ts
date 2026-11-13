@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { crc8Dallas } from './crc8'
-import { bytesToHex, hexToBytes, isVerifiedDs1990a, parseManualInput } from './ibutton'
+import {
+  bytesToHex,
+  hexToBytes,
+  isVerifiedDs1990a,
+  parseManualInput,
+  splitManualDraft
+} from './ibutton'
 
 /** Builds an ID with a valid CRC8 in the order the reader prints it. */
 function buildReaderId(familyCode: number, serial: number[]): string {
@@ -74,5 +80,26 @@ describe('isVerifiedDs1990a', () => {
 
   test('rejects strings that are not 16 hex characters', () => {
     expect(isVerifiedDs1990a('1234')).toBe(false)
+  })
+})
+
+describe('splitManualDraft', () => {
+  test('returns nothing for an empty draft', () => {
+    expect(splitManualDraft('')).toEqual({ complete: [], partial: '' })
+  })
+
+  test('keeps a short draft as the partial ID', () => {
+    expect(splitManualDraft('A7000')).toEqual({ complete: [], partial: 'A7000' })
+  })
+
+  test('returns exactly one complete ID for 16 characters', () => {
+    expect(splitManualDraft(VALID_ID)).toEqual({ complete: [VALID_ID], partial: '' })
+  })
+
+  test('separates complete IDs from the incomplete tail', () => {
+    expect(splitManualDraft(`${VALID_ID}${OTHER_VALID_ID}5F001`)).toEqual({
+      complete: [VALID_ID, OTHER_VALID_ID],
+      partial: '5F001'
+    })
   })
 })
