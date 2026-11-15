@@ -32,10 +32,7 @@ function prefersDark(): boolean {
   return window.matchMedia(DARK_QUERY).matches
 }
 
-/**
- * An explicit choice wins right away. For 'system', `prefers-color-scheme`
- * answers, and Electron makes it follow `nativeTheme.themeSource`.
- */
+/** An explicit choice wins right away. For 'system', `prefers-color-scheme` answers. */
 export function resolveTheme(preference: ThemePreference, isSystemDark: boolean): ResolvedTheme {
   if (preference !== 'system') return preference
   return isSystemDark ? 'dark' : 'light'
@@ -45,7 +42,7 @@ function applyResolvedTheme(theme: ResolvedTheme): void {
   document.documentElement.classList.toggle('dark', theme === 'dark')
 }
 
-/** Tells main (title bar + `prefers-color-scheme`). A failure only affects the title bar. */
+/** Tells the Bun process, which paints the window's title bar. A failure only affects that bar. */
 function syncNativeTheme(preference: ThemePreference): void {
   void window.api.setTheme(preference)
 }
@@ -54,7 +51,6 @@ function syncNativeTheme(preference: ThemePreference): void {
 export function initTheme(): void {
   const preference = readStoredTheme()
   applyResolvedTheme(resolveTheme(preference, prefersDark()))
-  syncNativeTheme(preference)
 }
 
 export function useTheme(): {
@@ -75,10 +71,12 @@ export function useTheme(): {
 
   useEffect(() => applyResolvedTheme(resolvedTheme), [resolvedTheme])
 
+  // Also on Windows theme changes: with 'system' the title bar has to follow them.
+  useEffect(() => syncNativeTheme(preference), [preference, isSystemDark])
+
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next)
     storeTheme(next)
-    syncNativeTheme(next)
   }, [])
 
   return { preference, resolvedTheme, setPreference }

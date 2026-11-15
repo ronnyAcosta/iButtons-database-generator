@@ -17,7 +17,7 @@ Cada llave se comprueba contra el CRC8 Dallas y el family code `01`. Las que no 
 
 ## Requisitos
 
-- Windows 10 u 11
+- Windows 10 u 11 (con WebView2, que ya viene en Windows 11)
 - [Node.js](https://nodejs.org/) 24
 - [pnpm](https://pnpm.io/)
 - Para leer llaves: el lector de iButtons (Arduino con chip USB-serial CH340) y su driver
@@ -31,14 +31,19 @@ pnpm dev
 
 En desarrollo aparece un puerto **Simulador** en el selector del lector. Emite llaves falsas con el mismo formato que el hardware, así que se puede trabajar sin el lector conectado.
 
-| Comando          | Qué hace                                        |
-| ---------------- | ----------------------------------------------- |
-| `pnpm dev`       | Abre la app con recarga en caliente             |
-| `pnpm test`      | Corre los tests unitarios (vitest)              |
-| `pnpm typecheck` | Comprueba los tipos de main, preload y renderer |
-| `pnpm lint`      | ESLint                                          |
-| `pnpm format`    | Prettier                                        |
-| `pnpm build:win` | Genera el instalador de Windows en `dist/`      |
+| Comando          | Qué hace                                                       |
+| ---------------- | -------------------------------------------------------------- |
+| `pnpm dev`       | Abre la app con recarga en caliente de la interfaz             |
+| `pnpm start`     | Abre la app con la interfaz compilada, sin recarga en caliente |
+| `pnpm test`      | Corre los tests unitarios (vitest)                             |
+| `pnpm typecheck` | Comprueba los tipos del proceso Bun y de la interfaz           |
+| `pnpm lint`      | ESLint                                                         |
+| `pnpm format`    | Prettier                                                       |
+| `pnpm build:win` | Genera el instalador de Windows en `artifacts/`                |
+
+No hace falta instalar Bun: Electrobun trae el suyo y lo descarga la primera vez que se ejecuta.
+
+El instalador es `artifacts/stable-win-x64-DriverIDDatabaseGenerator-Setup.zip` (unos 34 MB). Se descomprime y se ejecuta el `Setup.exe` que contiene. Instala la app para el usuario actual en `%LOCALAPPDATA%\com.driverid.database-generator` y crea accesos directos en el escritorio y en el menú Inicio.
 
 Para usar el simulador en la app empaquetada, arráncala con la variable de entorno `DRIVERID_SIMULATOR=1`.
 
@@ -66,19 +71,22 @@ Es el contrato con el LMU y no debe cambiar:
 
 ```
 src/
-  main/       Proceso principal (Node): puerto serial, diálogo de guardado, IPC
-  preload/    Puente: expone window.api al renderer
+  bun/        Proceso Bun: ventana, RPC, lector (puerto serial), diálogo de guardado
+    win32/    Llamadas a la API de Windows por bun:ffi (puerto serial, puertos, diálogo, ventana)
   renderer/   Interfaz en React: lista, validaciones, generación del archivo
-  shared/     Funciones puras y tipos: CRC16, CRC8, formato del archivo, parser del lector
+  shared/     Funciones puras y tipos: CRC16, CRC8, formato del archivo, parser del lector, contrato RPC
+  types/      Declaraciones mínimas de Electrobun para el typecheck
+scripts/      Build de Windows: icono en los .exe y armado del instalador
 ```
 
-El renderer nunca toca `serialport` ni el disco: todo pasa por `window.api`, definido en `src/shared/ipc.ts`.
+La interfaz nunca toca el puerto serial ni el disco: todo pasa por `window.api` (`src/renderer/src/lib/api.ts`), que usa el RPC de Electrobun según el contrato de `src/shared/ipc.ts`.
 
 ## Stack
 
-Electron con electron-vite, React, TypeScript, Tailwind, shadcn/ui, TanStack Table, serialport, zod, ExcelJS y vitest.
+[Electrobun](https://electrobun.dev) 1.18 (Bun + WebView2), Vite, React, TypeScript, Tailwind, shadcn/ui, TanStack Table, zod, ExcelJS y vitest.
 
 ## Notas
 
-- `serialport` usa sus binarios precompilados y no se recompila al instalar. Recompilarlo falla en Windows por el límite de 260 caracteres de las rutas de pnpm.
+- El puerto serial se maneja con la API de Windows a través de `bun:ffi`, sin módulos nativos. El paquete `serialport` no sirve en Bun sobre Windows: sus lecturas y escrituras dependen del event loop de Node (libuv), que Bun no ejecuta.
+- `scripts/build-win.ts` evita dos fallos de Electrobun 1.18.1 en Windows: no puede incrustar el icono (a su CLI le falta `rcedit`) y no puede comprimir el instalador si el build se lanza desde PowerShell 7.
 - El instalador no está firmado, así que Windows SmartScreen mostrará una advertencia al ejecutarlo.

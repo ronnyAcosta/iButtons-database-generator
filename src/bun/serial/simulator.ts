@@ -27,7 +27,7 @@ function randomReaderId(): string {
 
 export function createSimulatorConnection(events: ConnectionEvents): ReaderConnection {
   const sentIds: string[] = []
-  let timer: NodeJS.Timeout | null = null
+  let timer: ReturnType<typeof setTimeout> | null = null
 
   function pickNextId(): string {
     if (sentIds.length > 0 && Math.random() < KNOWN_KEY_PROBABILITY) {
@@ -48,16 +48,19 @@ export function createSimulatorConnection(events: ConnectionEvents): ReaderConne
         : setTimeout(() => presentKey(pickNextId(), RESENDS_PER_KEY), PAUSE_BETWEEN_KEYS_MS)
   }
 
+  function stop(error: string | null): void {
+    if (timer) clearTimeout(timer)
+    timer = null
+    events.onClosed(error)
+  }
+
   return {
     path: SIMULATOR_PATH,
     open: async () => {
       timer = setTimeout(() => presentKey(pickNextId(), RESENDS_PER_KEY), RESEND_INTERVAL_MS)
     },
-    close: async () => {
-      if (timer) clearTimeout(timer)
-      timer = null
-      events.onClosed(null)
-    },
+    close: async () => stop(null),
+    abort: (reason) => stop(reason),
     // The real reader turns on an LED; there is nothing to do here.
     writeByte: async () => undefined
   }

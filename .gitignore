@@ -1,6 +1,11 @@
 node_modules
 dist
 out
+# Electrobun build output
+build/*
+!build/icon.ico
+!build/icon.png
+artifacts
 .DS_Store
 .eslintcache
 *.log*

@@ -2,7 +2,6 @@
   "name": "driverid-database-generator",
   "version": "1.0.0",
   "description": "Generador de bases de datos de iButtons (DriverID) para dispositivos LMU de CalAmp",
-  "main": "./out/main/index.js",
   "author": "Ronny Acosta",
   "scripts": {
     "format": "prettier --write .",
@@ -11,34 +10,24 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "test": "vitest run",
-    "start": "electron-vite preview",
-    "dev": "electron-vite dev",
-    "build": "pnpm typecheck && electron-vite build",
-    "postinstall": "install-electron",
-    "build:unpack": "pnpm build && electron-builder --dir",
-    "build:win": "pnpm build && electron-builder --win",
-    "build:mac": "electron-vite build && electron-builder --mac",
-    "build:linux": "electron-vite build && electron-builder --linux"
-  },
-  "dependencies": {
-    "@electron-toolkit/utils": "^4.0.0",
-    "serialport": "^13.0.0"
+    "dev": "vite build && concurrently -k -n vite,app -c blue,green \"vite\" \"electrobun dev --watch\"",
+    "start": "vite build && electrobun dev",
+    "build": "pnpm typecheck && vite build",
+    "build:win": "pnpm build && node scripts/build-win.ts"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "^3.0.1",
     "@electron-toolkit/eslint-config-ts": "^4.0.0",
-    "@electron-toolkit/tsconfig": "^2.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-table": "^9.3.1",
+    "@types/bun": "^1.4.4",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "electron": "^44.7.2",
-    "electron-builder": "^26.15.3",
-    "electron-vite": "^6.0.0",
+    "concurrently": "^10.0.7",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -47,6 +36,7 @@
     "lucide-react": "^1.72.0",
     "prettier": "^3.9.10",
     "radix-ui": "^1.8.1",
+    "rcedit": "^5.0.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "sonner": "^2.0.8",
@@ -57,5 +47,8 @@
     "vite": "^8.3.4",
     "vitest": "^5.1.0",
     "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "electrobun": "1.18.1"
   }
 }

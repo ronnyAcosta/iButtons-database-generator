@@ -1,22 +1,7 @@
 /**
- * Contract between the main process and the renderer. All three sides import
- * it (main, preload and renderer), so only types and constants belong here.
+ * Contract between the Bun process and the webview. Both sides import it, so
+ * only types and constants belong here.
  */
-
-/** IPC channel names. */
-export const IPC = {
-  // Request with response (ipcRenderer.invoke ↔ ipcMain.handle)
-  listPorts: 'serial:list-ports',
-  openPort: 'serial:open',
-  closePort: 'serial:close',
-  sendAck: 'serial:ack',
-  saveFile: 'file:save',
-  setTheme: 'theme:set',
-  // Events main pushes to the renderer (webContents.send → ipcRenderer.on)
-  portsChanged: 'serial:ports-changed',
-  portStatus: 'serial:status',
-  keyRead: 'serial:key-read'
-} as const
 
 export interface ReaderPort {
   /** Port path, for example "COM5". */
@@ -67,9 +52,45 @@ export interface ReaderApi {
   /** Replies to the reader: `true` = new key (green LED), `false` = duplicate (red LED). */
   sendAck(isNewKey: boolean): Promise<IpcResult<null>>
   saveFile(request: SaveFileRequest): Promise<IpcResult<SaveFileResult>>
-  /** Tells main which theme to use (window title bar and `prefers-color-scheme`). */
+  /** Tells the Bun process which theme to use for the window's title bar. */
   setTheme(preference: ThemePreference): Promise<IpcResult<null>>
   onPortsChanged(callback: (ports: ReaderPort[]) => void): Unsubscribe
   onPortStatus(callback: (status: PortStatus) => void): Unsubscribe
   onKeyRead(callback: (id: string) => void): Unsubscribe
+}
+
+/** `SaveFileRequest` as it travels over RPC: messages are JSON, so the bytes go as base64. */
+export interface SaveFileWireRequest {
+  defaultName: string
+  filters: FileFilter[]
+  bytesBase64: string
+}
+
+type NoMessages = Record<never, unknown>
+type NoRequests = Record<never, never>
+
+/**
+ * Electrobun RPC schema. `bun` lists what the Bun process answers (requests
+ * from the webview); `webview` lists the events Bun pushes to the page.
+ */
+export interface DriverIdRpcSchema {
+  bun: {
+    requests: {
+      listPorts: { params: Record<string, never>; response: IpcResult<ReaderPort[]> }
+      openPort: { params: { path: string }; response: IpcResult<PortStatus> }
+      closePort: { params: Record<string, never>; response: IpcResult<PortStatus> }
+      sendAck: { params: { isNewKey: boolean }; response: IpcResult<null> }
+      saveFile: { params: SaveFileWireRequest; response: IpcResult<SaveFileResult> }
+      setTheme: { params: { preference: ThemePreference }; response: IpcResult<null> }
+    }
+    messages: NoMessages
+  }
+  webview: {
+    requests: NoRequests
+    messages: {
+      portsChanged: ReaderPort[]
+      portStatus: PortStatus
+      keyRead: string
+    }
+  }
 }

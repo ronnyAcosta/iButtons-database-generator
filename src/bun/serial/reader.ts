@@ -1,12 +1,17 @@
-import { SerialPort } from 'serialport'
 import { CLOSED_PORT_STATUS, type PortStatus, type ReaderPort } from '@shared/ipc'
 import { ACK_DUPLICATE_KEY, ACK_NEW_KEY, splitReaderBuffer } from '@shared/reader-parser'
-import { createSerialConnection, type ReaderConnection } from './connection'
+import { listSerialPorts } from '../win32/port-list'
+import { createSerialConnection, DISCONNECTED_MESSAGE, type ReaderConnection } from './connection'
 import { createSimulatorConnection, SIMULATOR_PATH } from './simulator'
 
 /** VID of the CH340 USB-serial chip used by the reader. */
 const CH340_VENDOR_ID = '1a86'
 const PORT_POLL_INTERVAL_MS = 2000
+/**
+ * Polls in a row the open port must be missing from the list before it counts
+ * as unplugged, so one failed enumeration does not end a healthy session.
+ */
+const MISSES_BEFORE_DISCONNECT = 2
 
 export interface ReaderServiceEvents {
   onPortsChanged(ports: ReaderPort[]): void
@@ -30,7 +35,7 @@ interface ReaderServiceOptions {
 
 /**
  * Sole owner of the serial port. Only one connection exists at a time, and it
- * lives here, in the main process: the renderer never touches `serialport`.
+ * lives here, in the Bun process: the webview never touches the hardware.
  */
 export function createReaderService(
   events: ReaderServiceEvents,
@@ -38,13 +43,15 @@ export function createReaderService(
 ): ReaderService {
   let connection: ReaderConnection | null = null
   let pending = ''
-  let watcher: NodeJS.Timeout | null = null
+  let watcher: ReturnType<typeof setInterval> | null = null
   let lastPortsSnapshot = ''
+  let openPortMisses = 0
+  /** Serializes `open` so two overlapping calls cannot both create a connection. */
+  let openQueue: Promise<unknown> = Promise.resolve()
 
   async function listPorts(): Promise<ReaderPort[]> {
-    const detected = await SerialPort.list()
-    const readers: ReaderPort[] = detected
-      .filter((port) => port.vendorId?.toLowerCase() === CH340_VENDOR_ID)
+    const readers: ReaderPort[] = listSerialPorts()
+      .filter((port) => port.vendorId === CH340_VENDOR_ID)
       .map((port) => ({ path: port.path, label: `Lector (${port.path})`, isSimulator: false }))
 
     return options.includeSimulator
@@ -84,7 +91,13 @@ export function createReaderService(
     return CLOSED_PORT_STATUS
   }
 
-  async function open(path: string): Promise<PortStatus> {
+  function open(path: string): Promise<PortStatus> {
+    const result = openQueue.then(() => openNow(path))
+    openQueue = result.catch(() => undefined)
+    return result
+  }
+
+  async function openNow(path: string): Promise<PortStatus> {
     const available = await listPorts()
     if (!available.some((port) => port.path === path)) {
       throw new Error(`El puerto ${path} ya no está disponible.`)
@@ -96,6 +109,7 @@ export function createReaderService(
     await next.open()
     connection = next
     pending = ''
+    openPortMisses = 0
 
     const status: PortStatus = { isOpen: true, path, error: null }
     events.onStatus(status)
@@ -110,6 +124,14 @@ export function createReaderService(
   async function pollPorts(): Promise<void> {
     try {
       const ports = await listPorts()
+      // Backup for drivers that keep reading "nothing" after an unplug instead of failing.
+      const isOpenPortMissing =
+        connection !== null && !ports.some((port) => port.path === connection?.path)
+      openPortMisses = isOpenPortMissing ? openPortMisses + 1 : 0
+      if (connection && openPortMisses >= MISSES_BEFORE_DISCONNECT) {
+        openPortMisses = 0
+        connection.abort(DISCONNECTED_MESSAGE)
+      }
       const snapshot = JSON.stringify(ports)
       if (snapshot === lastPortsSnapshot) return
       lastPortsSnapshot = snapshot
