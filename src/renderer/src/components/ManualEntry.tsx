@@ -1,10 +1,11 @@
 import { useId, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
 import { countKeys } from '@renderer/lib/format'
 import { ID_HEX_LENGTH, parseManualInput, type ManualInputError } from '@shared/ibutton'
+import { IdLocationDiagram } from './IdLocationDiagram'
 import { KeyDraftPreview } from './KeyDraftPreview'
 import { Panel } from './Panel'
 
@@ -89,6 +90,23 @@ export function ManualEntry({ existingIds, onAdd }: ManualEntryProps): React.JSX
           {error ? ERROR_MESSAGES[error] : describeProgress(value.length)}
         </p>
       </form>
+      <details className="group mt-3">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="size-3.5 transition-transform group-open:rotate-90"
+            aria-hidden
+          />
+          ¿Dónde encuentro el ID?
+        </summary>
+        <div className="mt-3 rounded-md border border-border bg-card px-3 py-4">
+          <IdLocationDiagram />
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Está grabado en la llave. Se escribe empezando por el número de arriba a la izquierda,
+            luego el del centro y al final el de arriba a la derecha (normalmente{' '}
+            <span className="font-mono">01</span>).
+          </p>
+        </div>
+      </details>
     </Panel>
   )
 }

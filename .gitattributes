@@ -1,0 +1,5 @@
+# Same line endings as Prettier (LF) on every OS, whatever core.autocrlf says.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary

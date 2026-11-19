@@ -5,7 +5,8 @@ import {
   comPortPath,
   defaultExtension,
   parseUsbIds,
-  shouldUseDarkTitleBar
+  shouldUseDarkTitleBar,
+  windowIconSource
 } from './format'
 
 describe('buildDialogFilter', () => {
@@ -116,5 +117,18 @@ describe('centerInWorkArea', () => {
       width: 1120,
       height: 760
     })
+  })
+})
+
+describe('windowIconSource', () => {
+  const bunExe = String.raw`C:\App\bin\bun.exe`
+  const launcherExe = String.raw`C:\App\bin\launcher.exe`
+
+  it('uses launcher.exe next to bun.exe when it exists', () => {
+    expect(windowIconSource(bunExe, (path) => path === launcherExe)).toBe(launcherExe)
+  })
+
+  it('falls back to the running executable when there is no launcher.exe', () => {
+    expect(windowIconSource(bunExe, () => false)).toBe(bunExe)
   })
 })

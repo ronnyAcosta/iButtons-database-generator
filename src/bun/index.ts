@@ -4,10 +4,11 @@
  * the disk. The UI (React) runs inside the window's webview (WebView2) and talks
  * to this process over Electrobun's typed RPC.
  */
+import { existsSync } from 'node:fs'
 import Electrobun, { BrowserWindow, Screen, Updater, Utils } from 'electrobun/bun'
 import { createRpc, type AppRpc } from './rpc'
 import { createReaderService } from './serial/reader'
-import { centerInWorkArea } from './win32/format'
+import { centerInWorkArea, windowIconSource } from './win32/format'
 import { findOwnWindow, setWindowIconFromExecutable } from './win32/window'
 
 const WINDOW_TITLE = 'DriverID Database Generator'
@@ -61,7 +62,7 @@ mainWindow.webview.on('dom-ready', () => {
   void reader.close().catch(() => undefined)
   // The window certainly exists by now. Repeating it on a reload is harmless.
   const hwnd = findOwnWindow(WINDOW_TITLE)
-  if (hwnd) setWindowIconFromExecutable(hwnd, process.execPath)
+  if (hwnd) setWindowIconFromExecutable(hwnd, windowIconSource(process.execPath, existsSync))
 })
 
 reader.startWatchingPorts()

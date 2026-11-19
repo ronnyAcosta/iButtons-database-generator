@@ -68,3 +68,18 @@ export function centerInWorkArea(preferred: Size, workArea: Rect): Rect {
     height
   }
 }
+
+/**
+ * Executable to take the window icon from: launcher.exe, next to bun.exe.
+ *
+ * bun.exe keeps Bun's own icon group first, and rcedit's new group comes
+ * second; the first one ends up pointing at the new 16 px image only, so
+ * Windows stretches it for the taskbar. launcher.exe has just our group.
+ */
+export function windowIconSource(
+  executablePath: string,
+  fileExists: (path: string) => boolean
+): string {
+  const launcherPath = executablePath.replace(/[^\\/]+$/, 'launcher.exe')
+  return fileExists(launcherPath) ? launcherPath : executablePath
+}

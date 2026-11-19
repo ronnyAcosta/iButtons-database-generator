@@ -1,0 +1,33 @@
+<!--
+  DriverID app icon: a DS1990A iButton on its plastic key fob.
+  Source of build/icon.ico (16-256 px) and build/icon.png (512 px); see CLAUDE.md.
+  The fob is a mid blue with a faint light rim so it stays visible on dark taskbars.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3e7ec"/>
+      <stop offset="1" stop-color="#a3acb6"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9aa4af"/>
+      <stop offset="1" stop-color="#5f6974"/>
+    </linearGradient>
+    <linearGradient id="fob" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6a93d1"/>
+      <stop offset="1" stop-color="#3d63a3"/>
+    </linearGradient>
+    <mask id="ring-hole">
+      <rect width="256" height="256" fill="#fff"/>
+      <circle cx="0" cy="156" r="18" fill="#000" transform="translate(94 94) rotate(-45)"/>
+    </mask>
+  </defs>
+  <g mask="url(#ring-hole)">
+    <path transform="translate(94 94) rotate(-45)" fill="url(#fob)"
+          stroke="#ffffff" stroke-opacity="0.35" stroke-width="6"
+          d="M-81.1 22.4 A84 84 0 1 1 81.1 22.4 L44.4 162.3 A46 46 0 0 1 -44.4 162.3 Z"/>
+  </g>
+  <circle cx="94" cy="94" r="64" fill="url(#lip)"/>
+  <circle cx="94" cy="94" r="55" fill="url(#face)"/>
+  <circle cx="94" cy="94" r="40" fill="none" stroke="#7b8590" stroke-opacity="0.55" stroke-width="4"/>
+</svg>

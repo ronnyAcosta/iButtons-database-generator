@@ -5,6 +5,7 @@ out
 build/*
 !build/icon.ico
 !build/icon.png
+!build/icon.svg
 artifacts
 .DS_Store
 .eslintcache
