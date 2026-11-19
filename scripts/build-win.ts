@@ -16,15 +16,7 @@
  * `Compress-Archive`, so it runs with windowsPowerShellEnv() (see windows-env.ts).
  */
 import { spawnSync, type SpawnSyncOptions } from 'node:child_process'
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync
-} from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { getWebView2Bootstrapper } from './webview2-bootstrapper.ts'
 import { windowsPowerShellEnv } from './windows-env.ts'
@@ -36,9 +28,7 @@ const WEBVIEW2_CACHE_DIR = join(ROOT, 'build', 'webview2')
 const ARTIFACTS_DIR = join(ROOT, 'artifacts')
 const ISS_PATH = join(ROOT, 'installer', 'driverid.iss')
 const PORTABLE_README = join(ROOT, 'installer', 'LEEME-portable.txt')
-/** Folder inside Electrobun's tarball that holds the app. */
-const TARBALL_APP_FOLDER = 'DriverIDDatabaseGenerator'
-/** The same folder renamed: it is the top folder of the portable zip. */
+/** Folder the app is extracted into: it is also the top folder of the portable zip. */
 const APP_FOLDER = 'DriverID Database Generator'
 /** Windows' own bsdtar, which reads .tar.zst (Git's GNU tar cannot). */
 const WINDOWS_TAR = join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'tar.exe')
@@ -82,14 +72,17 @@ run('pnpm exec electrobun build --env=stable', [], {
 const tarball = readdirSync(BUILD_DIR).find((name) => name.endsWith('-Setup.tar.zst'))
 if (!tarball) throw new Error(`No se encontró el .tar.zst de la app en ${BUILD_DIR}`)
 
-rmSync(STAGING_DIR, { recursive: true, force: true })
-mkdirSync(STAGING_DIR, { recursive: true })
-run(WINDOWS_TAR, ['-x', '-f', join(BUILD_DIR, tarball), '-C', STAGING_DIR])
-if (!existsSync(join(STAGING_DIR, TARBALL_APP_FOLDER, 'bin', 'launcher.exe'))) {
-  throw new Error(`El .tar.zst no trae ${TARBALL_APP_FOLDER}/bin/launcher.exe`)
-}
+// The antivirus can hold freshly written .exe files open for a moment, which
+// makes Windows refuse to delete them (or rename their folder): retry the delete,
+// and extract straight into the final folder instead of renaming it.
+rmSync(STAGING_DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
 const appDir = join(STAGING_DIR, APP_FOLDER)
-renameSync(join(STAGING_DIR, TARBALL_APP_FOLDER), appDir)
+mkdirSync(appDir, { recursive: true })
+// --strip-components drops the tarball's top folder (DriverIDDatabaseGenerator/).
+run(WINDOWS_TAR, ['-x', '-f', join(BUILD_DIR, tarball), '-C', appDir, '--strip-components', '1'])
+if (!existsSync(join(appDir, 'bin', 'launcher.exe'))) {
+  throw new Error(`El .tar.zst no trae bin/launcher.exe dentro de su carpeta de la app`)
+}
 console.log(`App descomprimida en ${appDir}`)
 
 // Electrobun's console installer, replaced by the Inno Setup one.
