@@ -1,0 +1,18 @@
+DriverID Database Generator - versión portable
+==============================================
+
+Para abrir la app: entrar en la carpeta "bin" y ejecutar "launcher.exe".
+(Se puede crear un acceso directo a ese archivo en el escritorio.)
+
+- No necesita instalación. Se puede copiar a cualquier carpeta o pendrive,
+  siempre que se pueda escribir en ella.
+- Requiere Windows 10 u 11 de 64 bits con WebView2 Runtime. Windows 11 ya lo
+  trae. Si la ventana no se abre, instalarlo desde:
+  https://developer.microsoft.com/microsoft-edge/webview2/
+  (el "Evergreen Bootstrapper"; no pide permisos de administrador).
+- Las preferencias (por ejemplo, el tema) se guardan en esta PC, en
+  %LOCALAPPDATA%\com.driverid.database-generator
+- Para quitarla, borrar esta carpeta (y, si se quiere, la de arriba).
+
+Si se puede instalar, se recomienda usar el instalador (Setup), que además
+instala WebView2 automáticamente si falta.

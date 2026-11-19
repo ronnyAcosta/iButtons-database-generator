@@ -1,4 +1,4 @@
-; Instalador de DriverID Database Generator (Inno Setup 6).
+﻿; Instalador de DriverID Database Generator (Inno Setup 6).
 ;
 ; Empaqueta la app que ya armó `electrobun build`. No se compila a mano:
 ; `pnpm build:win` (scripts/build-win.ts) descomprime la app en
@@ -6,12 +6,18 @@
 ;   /DAppVersion=<versión de package.json>
 ;   /DStagingDir=<carpeta con bin/, lib/ y Resources/>
 ;   /DOutputDir=<carpeta artifacts/>
+;   /DWebView2Bootstrapper=<MicrosoftEdgeWebview2Setup.exe, ya verificado>
+; Solo para probar la instalación de WebView2 en una PC que ya lo tiene:
+;   /DForceWebView2 (lo trata como ausente).
 
 #ifndef AppVersion
   #error Falta /DAppVersion. Compilar con `pnpm build:win`.
 #endif
 #ifndef StagingDir
   #error Falta /DStagingDir. Compilar con `pnpm build:win`.
+#endif
+#ifndef WebView2Bootstrapper
+  #error Falta /DWebView2Bootstrapper. Compilar con `pnpm build:win`.
 #endif
 #ifndef OutputDir
   #define OutputDir "..\artifacts"
@@ -72,6 +78,8 @@ Type: filesandordirs; Name: "{#AppDataDir}\stable\self-extraction"
 
 [Files]
 Source: "{#StagingDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Solo se extrae si hace falta (ver InstallWebView2 en [Code]).
+Source: "{#WebView2Bootstrapper}"; Flags: dontcopy
 
 [Icons]
 ; Mismo nombre que usaba el instalador de Electrobun, así reemplaza sus accesos directos.
@@ -89,3 +97,61 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""G
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{#AppDataDir}"
+
+[Code]
+// La app dibuja su ventana con el WebView2 Runtime de Windows. Windows 11 lo
+// trae y Windows 10 casi siempre lo recibe por Windows Update; si falta, se
+// instala con el bootstrapper de Microsoft (descarga el runtime; sin admin).
+
+const
+  // Id del WebView2 Runtime en EdgeUpdate (documentado por Microsoft).
+  WebView2ClientKey = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
+function IsVersionPresent(RootKey: Integer): Boolean;
+var
+  Version: String;
+begin
+  Result := RegQueryStringValue(RootKey, WebView2ClientKey, 'pv', Version)
+    and (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+function IsWebView2Installed(): Boolean;
+begin
+#ifdef ForceWebView2
+  Result := False;
+#else
+  // Instalación por máquina (vista de 32 bits del registro) o por usuario.
+  Result := IsVersionPresent(HKLM32) or IsVersionPresent(HKCU);
+#endif
+end;
+
+procedure InstallWebView2();
+var
+  Bootstrapper: String;
+  ResultCode: Integer;
+begin
+  WizardForm.StatusLabel.Caption := 'Instalando Microsoft Edge WebView2 Runtime…';
+  ExtractTemporaryFile('{#ExtractFileName(WebView2Bootstrapper)}');
+  Bootstrapper := ExpandConstant('{tmp}\{#ExtractFileName(WebView2Bootstrapper)}');
+  if not Exec(Bootstrapper, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log('No se pudo ejecutar el bootstrapper de WebView2: ' + SysErrorMessage(ResultCode))
+  else
+    Log('Bootstrapper de WebView2 terminó con código ' + IntToStr(ResultCode));
+
+#ifndef ForceWebView2
+  if not IsWebView2Installed() then
+#else
+  if ResultCode <> 0 then
+#endif
+    SuppressibleMsgBox(
+      'No se pudo instalar Microsoft Edge WebView2 Runtime, que la app necesita para abrir su ventana.' + #13#10#13#10 +
+      'Revise la conexión a internet y vuelva a ejecutar este instalador, o instálelo desde ' +
+      'https://developer.microsoft.com/microsoft-edge/webview2/',
+      mbError, MB_OK, IDOK);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and not IsWebView2Installed() then
+    InstallWebView2();
+end;
