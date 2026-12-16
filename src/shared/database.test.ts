@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { crc16xmodem } from './crc16'
-import { decodeDatabase, encodeDatabase } from './database'
+import { decodeDatabase, encodeDatabase, isDatabaseFileName } from './database'
+import { hexToBytes } from './ibutton'
 
 const ID_A = '3132333435363738'
 const ID_B = 'a1b2c3d4e5f60701'
@@ -32,28 +33,79 @@ describe('encodeDatabase', () => {
 })
 
 describe('decodeDatabase', () => {
-  test('returns the same IDs that were encoded', () => {
+  test('returns the same IDs that were encoded, without the CRC', () => {
     const result = decodeDatabase(encodeDatabase([ID_A, ID_B]))
 
-    expect(result).toEqual({ ok: true, ids: [ID_A, ID_B], crcMatches: true })
+    expect(result).toEqual({ ok: true, ids: [ID_A, ID_B], source: 'crc', discardedBytes: 0 })
   })
 
-  test('accepts a file that only contains the CRC', () => {
+  test('accepts a file that only contains the CRC 0x0000', () => {
     expect(decodeDatabase(new Uint8Array([0, 0]))).toEqual({
       ok: true,
       ids: [],
-      crcMatches: true
+      source: 'crc',
+      discardedBytes: 0
     })
   })
 
-  test('still returns the IDs but flags a CRC that does not match', () => {
+  test('reads every byte as keys when the length is a multiple of 8', () => {
+    const keysOnly = encodeDatabase([ID_A, ID_B]).slice(0, 16)
+
+    expect(decodeDatabase(keysOnly)).toEqual({
+      ok: true,
+      ids: [ID_A, ID_B],
+      source: 'no-crc',
+      discardedBytes: 0
+    })
+  })
+
+  test('discards the last 2 bytes when the CRC does not match', () => {
     const bytes = encodeDatabase([ID_A])
     const tampered = new Uint8Array([...bytes.slice(0, 8), bytes[8] ^ 0xff, bytes[9]])
 
-    expect(decodeDatabase(tampered)).toEqual({ ok: true, ids: [ID_A], crcMatches: false })
+    expect(decodeDatabase(tampered)).toEqual({
+      ok: true,
+      ids: [ID_A],
+      source: 'trimmed',
+      discardedBytes: 2
+    })
   })
 
-  test.each([0, 1, 8, 9, 16, 17])('rejects a file of %i bytes', (length) => {
-    expect(decodeDatabase(new Uint8Array(length))).toEqual({ ok: false, error: 'invalid-length' })
+  test.each([1, 3, 5, 7])('discards %i extra bytes at the end', (extra) => {
+    const bytes = new Uint8Array([...hexToBytes(ID_A), ...new Uint8Array(extra).fill(0xaa)])
+
+    expect(decodeDatabase(bytes)).toEqual({
+      ok: true,
+      ids: [ID_A],
+      source: 'trimmed',
+      discardedBytes: extra
+    })
   })
+
+  test.each([0, 1, 7])('rejects a file of %i bytes, with no complete key', (length) => {
+    expect(decodeDatabase(new Uint8Array(length).fill(0xaa))).toEqual({
+      ok: false,
+      error: 'no-keys'
+    })
+  })
+
+  test('rejects a 2-byte file whose CRC is not 0x0000', () => {
+    expect(decodeDatabase(new Uint8Array([0x12, 0x34]))).toEqual({ ok: false, error: 'no-keys' })
+  })
+})
+
+describe('isDatabaseFileName', () => {
+  test.each(['driverid-db-20261216', 'laboratorio', 'base.bin', 'BASE.BIN', 'base.Bin'])(
+    'accepts "%s"',
+    (name) => {
+      expect(isDatabaseFileName(name)).toBe(true)
+    }
+  )
+
+  test.each(['foto.png', 'setup.exe', 'llaves.xlsx', 'base.bin.txt', 'base.v2'])(
+    'rejects "%s"',
+    (name) => {
+      expect(isDatabaseFileName(name)).toBe(false)
+    }
+  )
 })

@@ -8,9 +8,9 @@ Caso de uso típico: abrir la base que ya tiene un LMU, agregar las llaves de lo
 
 - **Lee llaves con el lector** por puerto serial. Cada llave nueva entra en la lista y el lector enciende el LED verde; si ya estaba, enciende el rojo.
 - **Agrega llaves a mano**: uno o varios IDs de 16 caracteres hex, pegados uno tras otro.
-- **Abre una base de datos existente** y carga sus llaves en la lista.
+- **Carga un listado de llaves existente** (archivo sin extensión o `.bin`) y pone sus llaves en la lista.
 - **Edita la lista**: sin duplicados, con búsqueda y borrado.
-- **Genera el archivo** con la lista actual y su CRC recalculado.
+- **Genera el archivo** con la lista actual y su CRC recalculado. Se guarda sin extensión, como los listados que ya usan los LMU.
 - **Exporta la lista a Excel.**
 
 Cada llave se comprueba contra el CRC8 Dallas y el family code `01`. Las que no pasan se aceptan igual, marcadas como "No verificada".
@@ -57,8 +57,8 @@ Es el contrato con el LMU y no debe cambiar:
 
 - Los IDs van concatenados, sin cabecera ni separadores.
 - El CRC es **CRC16-XMODEM** (polinomio `0x1021`, valor inicial `0x0000`) calculado sobre todos los IDs y añadido en big-endian.
-- Un archivo es válido si su tamaño cumple `tamaño % 8 === 2`.
-- Al abrir un archivo, el CRC se descarta y se recalcula al generar. Si no coincidía, la app avisa pero carga las llaves.
+- La base generada no lleva extensión de archivo.
+- Al cargar, solo se aceptan archivos sin extensión o `.bin`. Si el archivo termina en un CRC válido, se quita. Si no, se cargan las llaves completas de 8 bytes y se descartan los bytes que sobren al final, con un aviso. Solo se rechaza si no queda ninguna llave completa. El CRC siempre se recalcula al generar.
 
 ## El lector
 

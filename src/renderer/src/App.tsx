@@ -17,7 +17,7 @@ import {
   formatId
 } from '@renderer/lib/format'
 import { addKeys, keysReducer } from '@renderer/state/keys-reducer'
-import { decodeDatabase, encodeDatabase } from '@shared/database'
+import { decodeDatabase, encodeDatabase, isDatabaseFileName } from '@shared/database'
 import { isVerifiedDs1990a } from '@shared/ibutton'
 import type { FileFilter } from '@shared/ipc'
 import { isRepeatedRead, type LastRead } from '@shared/reader-parser'
@@ -25,10 +25,9 @@ import { isRepeatedRead, type LastRead } from '@shared/reader-parser'
 /** How long the same key, still on the reader, is silently ignored. */
 const REPEATED_READ_WINDOW_MS = 3000
 
-const DATABASE_FILTERS: FileFilter[] = [
-  { name: 'Base de datos DriverID', extensions: ['bin'] },
-  { name: 'Todos los archivos', extensions: ['*'] }
-]
+// No extension: the LMU key lists have none, and a "*.bin" filter would make
+// the dialog append ".bin" to the name.
+const DATABASE_FILTERS: FileFilter[] = [{ name: 'Todos los archivos', extensions: ['*'] }]
 const EXCEL_FILTERS: FileFilter[] = [{ name: 'Libro de Excel', extensions: ['xlsx'] }]
 
 function errorMessage(error: unknown): string {
@@ -114,6 +113,13 @@ function App(): React.JSX.Element {
   }, [])
 
   async function handleOpenFile(file: File): Promise<void> {
+    if (!isDatabaseFileName(file.name)) {
+      toast.error('Ese archivo no es un listado de llaves', {
+        description: `“${file.name}”: elige un archivo sin extensión o terminado en .bin.`
+      })
+      return
+    }
+
     let bytes: Uint8Array
     try {
       bytes = new Uint8Array(await file.arrayBuffer())
@@ -124,8 +130,8 @@ function App(): React.JSX.Element {
 
     const decoded = decodeDatabase(bytes)
     if (!decoded.ok) {
-      toast.error('El archivo no es una base de datos válida', {
-        description: `Mide ${bytes.length} bytes; se esperaban bloques de 8 bytes más 2 de CRC.`
+      toast.error('El archivo no tiene ninguna llave completa', {
+        description: `Mide ${bytes.length} bytes; cada llave ocupa 8.`
       })
       return
     }
@@ -144,10 +150,15 @@ function App(): React.JSX.Element {
           { description: 'Se cargó una sola copia de cada una.' }
         )
       }
-      if (!decoded.crcMatches) {
-        toast.warning('El CRC del archivo no coincide', {
-          description: 'Las llaves se cargaron igual. El CRC se recalcula al generar.'
+      if (decoded.source === 'no-crc') {
+        toast.warning('El archivo no tenía CRC', {
+          description: 'Las llaves se cargaron igual. El CRC se calcula al generar.'
         })
+      } else if (decoded.source === 'trimmed') {
+        toast.warning(
+          `El archivo no tenía un CRC válido. Se descartaron ${decoded.discardedBytes} bytes del final`,
+          { description: 'Las llaves completas se cargaron. El CRC se recalcula al generar.' }
+        )
       }
     }
 

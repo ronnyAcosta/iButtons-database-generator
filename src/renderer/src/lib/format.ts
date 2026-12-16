@@ -13,8 +13,9 @@ function dateStamp(date: Date): string {
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
 }
 
+/** Without extension: that is how the LMU key lists are stored. */
 export function defaultDatabaseFileName(date: Date = new Date()): string {
-  return `driverid-db-${dateStamp(date)}.bin`
+  return `driverid-db-${dateStamp(date)}`
 }
 
 export function defaultExcelFileName(date: Date = new Date()): string {

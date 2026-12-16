@@ -43,7 +43,7 @@ export function FileActions({
           className="justify-start"
           onClick={() => fileInputRef.current?.click()}
         >
-          <FolderOpen /> Abrir base de datos…
+          <FolderOpen /> Cargar listado de llaves…
         </Button>
         <Button
           variant="outline"
