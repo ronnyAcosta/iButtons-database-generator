@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { KeyRound, Search, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Input } from '@renderer/components/ui/input'
 import {
   TableBody,
@@ -12,6 +13,7 @@ import {
 } from '@renderer/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
 import { countKeys, formatId } from '@renderer/lib/format'
+import { headerCheckState, keepExisting, toggleIds } from '@renderer/lib/selection'
 import { cn } from '@renderer/lib/utils'
 import { isVerifiedDs1990a } from '@shared/ibutton'
 
@@ -27,6 +29,9 @@ interface KeysTableProps {
   /** Last key added: it is highlighted and scrolled into view. */
   highlightedId: string | null
   onRemove(id: string): void
+  onClearRequest(): void
+  /** Asks to delete the selected keys; `onRemoved` clears the selection once confirmed. */
+  onRemoveSelectedRequest(ids: string[], onRemoved: () => void): void
 }
 
 // TanStack Table v9 needs stable `features` and `columns` (outside the component).
@@ -35,7 +40,8 @@ const columnHelper = createColumnHelper<typeof features, KeyRow>()
 
 /** Width and alignment of each column (header and cells). */
 const COLUMN_LAYOUT: Record<string, string> = {
-  position: 'w-16 pl-6 text-right',
+  select: 'w-10 pl-6',
+  position: 'w-12 text-right',
   id: '',
   isVerified: 'w-44',
   actions: 'w-14 pr-4 text-right'
@@ -77,9 +83,24 @@ function matchesQuery(id: string, query: string): boolean {
   return normalized.length === 0 || id.includes(normalized)
 }
 
-export function KeysTable({ keys, highlightedId, onRemove }: KeysTableProps): React.JSX.Element {
+export function KeysTable({
+  keys,
+  highlightedId,
+  onRemove,
+  onClearRequest,
+  onRemoveSelectedRequest
+}: KeysTableProps): React.JSX.Element {
   const [query, setQuery] = useState('')
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   const highlightedRowRef = useRef<HTMLTableRowElement>(null)
+
+  // Keys that leave the list (trash, file load) leave the selection too. Done
+  // while rendering, as React recommends for state derived from a prop change.
+  const [selectionKeys, setSelectionKeys] = useState(keys)
+  if (selectionKeys !== keys) {
+    setSelectionKeys(keys)
+    setSelectedIds(keepExisting(selectedIds, keys))
+  }
 
   const rows = useMemo<KeyRow[]>(
     () =>
@@ -89,9 +110,37 @@ export function KeysTable({ keys, highlightedId, onRemove }: KeysTableProps): Re
     [keys, query]
   )
 
+  const visibleIds = useMemo(() => rows.map((row) => row.id), [rows])
+  const headerState = headerCheckState(visibleIds, selectedIds)
+  const selectedInList = keys.filter((id) => selectedIds.has(id))
+
   const columns = useMemo(
     () =>
       columnHelper.columns([
+        columnHelper.display({
+          id: 'select',
+          header: () => (
+            <Checkbox
+              checked={headerState}
+              onCheckedChange={(checked) =>
+                setSelectedIds((selected) => toggleIds(selected, visibleIds, checked === true))
+              }
+              aria-label="Seleccionar todas las llaves visibles"
+            />
+          ),
+          cell: (context) => {
+            const { id } = context.row.original
+            return (
+              <Checkbox
+                checked={selectedIds.has(id)}
+                onCheckedChange={(checked) =>
+                  setSelectedIds((selected) => toggleIds(selected, [id], checked === true))
+                }
+                aria-label={`Seleccionar la llave ${formatId(id)}`}
+              />
+            )
+          }
+        }),
         columnHelper.accessor('position', { header: '#' }),
         columnHelper.accessor('id', {
           header: 'ID de la llave',
@@ -117,7 +166,7 @@ export function KeysTable({ keys, highlightedId, onRemove }: KeysTableProps): Re
           )
         })
       ]),
-    [onRemove]
+    [onRemove, headerState, selectedIds, visibleIds]
   )
 
   const table = useTable({ features, columns, data: rows, getRowId: (row) => row.id })
@@ -146,21 +195,43 @@ export function KeysTable({ keys, highlightedId, onRemove }: KeysTableProps): Re
             </span>
           </p>
         </div>
-        <div className="relative w-64">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar un ID"
-            aria-label="Buscar un ID en la lista"
-            className="pl-8 font-mono"
-            spellCheck={false}
-            disabled={keys.length === 0}
-          />
+        <div className="flex items-center gap-2">
+          {selectedInList.length > 0 ? (
+            <Button
+              variant="outline"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() =>
+                onRemoveSelectedRequest(selectedInList, () => setSelectedIds(new Set()))
+              }
+            >
+              <Trash2 /> Eliminar seleccionadas ({selectedInList.length})
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={onClearRequest}
+              disabled={keys.length === 0}
+            >
+              <Trash2 /> Limpiar tabla
+            </Button>
+          )}
+          <div className="relative w-64">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Buscar un ID"
+              aria-label="Buscar un ID en la lista"
+              className="pl-8 font-mono"
+              spellCheck={false}
+              disabled={keys.length === 0}
+            />
+          </div>
         </div>
       </header>
 
@@ -197,6 +268,7 @@ export function KeysTable({ keys, highlightedId, onRemove }: KeysTableProps): Re
                 return (
                   <TableRow
                     key={row.id}
+                    data-state={selectedIds.has(row.original.id) ? 'selected' : undefined}
                     ref={isHighlighted ? highlightedRowRef : undefined}
                     className={cn('group', isHighlighted && 'animate-row-flash')}
                   >
@@ -229,8 +301,8 @@ function EmptyState(): React.JSX.Element {
       <KeyRound className="size-9 text-input" strokeWidth={1.5} aria-hidden />
       <p className="font-display text-lg font-semibold">La lista está vacía</p>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Abre la base de datos que ya tiene el LMU, conecta el lector y apoya una llave, o escribe un
-        ID a manualmente.
+        Carga el listado de llaves que ya tiene el LMU, conecta el lector y apoya una llave, o
+        escribe un ID a mano.
       </p>
     </div>
   )

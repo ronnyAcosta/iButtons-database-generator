@@ -9,7 +9,7 @@ Caso de uso típico: abrir la base que ya tiene un LMU, agregar las llaves de lo
 - **Lee llaves con el lector** por puerto serial. Cada llave nueva entra en la lista y el lector enciende el LED verde; si ya estaba, enciende el rojo.
 - **Agrega llaves a mano**: uno o varios IDs de 16 caracteres hex, pegados uno tras otro.
 - **Carga un listado de llaves existente** (archivo sin extensión o `.bin`) y pone sus llaves en la lista.
-- **Edita la lista**: sin duplicados, con búsqueda y borrado.
+- **Edita la lista**: sin duplicados, con búsqueda y borrado de una llave, de varias seleccionadas con sus casillas o de la tabla entera, siempre con confirmación.
 - **Genera el archivo** con la lista actual y su CRC recalculado. Se guarda sin extensión, como los listados que ya usan los LMU.
 - **Exporta la lista a Excel.**
 

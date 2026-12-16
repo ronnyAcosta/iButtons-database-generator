@@ -40,6 +40,14 @@ describe('keysReducer', () => {
     expect(keysReducer([A], { type: 'replaceAll', ids: [B, C, B] })).toEqual([B, C])
   })
 
+  test('removeMany deletes every given ID and keeps the order of the rest', () => {
+    expect(keysReducer([A, B, C], { type: 'removeMany', ids: [C, A] })).toEqual([B])
+  })
+
+  test('removeMany ignores IDs that are not in the list', () => {
+    expect(keysReducer([A, B], { type: 'removeMany', ids: [C] })).toEqual([A, B])
+  })
+
   test('clear empties the list', () => {
     expect(keysReducer([A, B], { type: 'clear' })).toEqual([])
   })

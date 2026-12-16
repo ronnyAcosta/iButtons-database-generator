@@ -112,6 +112,45 @@ function App(): React.JSX.Element {
     })
   }, [])
 
+  const LMU_NOTE = 'El archivo del LMU no cambia hasta que generes uno nuevo.'
+
+  function handleClearRequest(): void {
+    setConfirmRequest({
+      title: '¿Limpiar la tabla?',
+      description: `Se quitarán las ${countKeys(keys.length)} de la lista. ${LMU_NOTE}`,
+      confirmLabel: 'Limpiar tabla',
+      isDestructive: true,
+      onConfirm: () => {
+        dispatch({ type: 'clear' })
+        setHighlightedId(null)
+      }
+    })
+  }
+
+  function handleRemoveSelectedRequest(ids: string[], onRemoved: () => void): void {
+    const shown = ids.slice(0, 3).map(formatId)
+    const hiddenCount = ids.length - shown.length
+    setConfirmRequest({
+      title:
+        ids.length === 1
+          ? '¿Eliminar la llave seleccionada?'
+          : `¿Eliminar ${ids.length} llaves seleccionadas?`,
+      description: (
+        <>
+          <span className="font-mono text-foreground">{shown.join(' · ')}</span>
+          {hiddenCount > 0 && ` y ${hiddenCount} más`}. {LMU_NOTE}
+        </>
+      ),
+      confirmLabel: ids.length === 1 ? 'Eliminar llave' : 'Eliminar llaves',
+      isDestructive: true,
+      onConfirm: () => {
+        dispatch({ type: 'removeMany', ids })
+        setHighlightedId((current) => (current !== null && ids.includes(current) ? null : current))
+        onRemoved()
+      }
+    })
+  }
+
   async function handleOpenFile(file: File): Promise<void> {
     if (!isDatabaseFileName(file.name)) {
       toast.error('Ese archivo no es un listado de llaves', {
@@ -255,7 +294,13 @@ function App(): React.JSX.Element {
           </aside>
 
           <main className="flex min-w-0 flex-1 flex-col bg-card">
-            <KeysTable keys={keys} highlightedId={highlightedId} onRemove={handleRemoveRequest} />
+            <KeysTable
+              keys={keys}
+              highlightedId={highlightedId}
+              onRemove={handleRemoveRequest}
+              onClearRequest={handleClearRequest}
+              onRemoveSelectedRequest={handleRemoveSelectedRequest}
+            />
           </main>
         </div>
       </div>

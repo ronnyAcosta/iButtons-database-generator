@@ -1,6 +1,7 @@
 export type KeysAction =
   | { type: 'add'; ids: readonly string[] }
   | { type: 'remove'; id: string }
+  | { type: 'removeMany'; ids: readonly string[] }
   | { type: 'replaceAll'; ids: readonly string[] }
   | { type: 'clear' }
 
@@ -37,6 +38,10 @@ export function keysReducer(state: readonly string[], action: KeysAction): reado
       return addKeys(state, action.ids).keys
     case 'remove':
       return state.filter((id) => id !== action.id)
+    case 'removeMany': {
+      const toRemove = new Set(action.ids)
+      return state.filter((id) => !toRemove.has(id))
+    }
     case 'replaceAll':
       return addKeys([], action.ids).keys
     case 'clear':
