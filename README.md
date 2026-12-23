@@ -123,3 +123,7 @@ La interfaz nunca toca el puerto serial ni el disco: todo pasa por `window.api` 
 
 - El puerto serial se maneja con la API de Windows a través de `bun:ffi`, sin módulos nativos. El paquete `serialport` no sirve en Bun sobre Windows: sus lecturas y escrituras dependen del event loop de Node (libuv), que Bun no ejecuta.
 - `scripts/build-win.ts` evita dos fallos de Electrobun 1.18.1 en Windows: no puede incrustar el icono (a su CLI le falta `rcedit`) y no puede comprimir el instalador si el build se lanza desde PowerShell 7.
+
+## Licencia
+
+[MIT](LICENSE)

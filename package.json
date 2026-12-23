@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Generador de bases de datos de iButtons (DriverID) para dispositivos LMU de CalAmp",
   "author": "Ronny Acosta",
+  "license": "MIT",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
