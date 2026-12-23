@@ -273,7 +273,7 @@ function App(): React.JSX.Element {
         <header className="flex items-baseline gap-3 border-b border-border px-6 py-3.5">
           <h1 className="font-display text-xl font-semibold tracking-tight">DriverID</h1>
           <p className="text-sm text-muted-foreground">
-            Base de datos de iButtons para dispositivos LMU
+            Base de datos de iButtons compatible con dispositivos LMU
           </p>
           <div className="ml-auto self-center">
             <ThemeToggle preference={theme.preference} onChange={theme.setPreference} />

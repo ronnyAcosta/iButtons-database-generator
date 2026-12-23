@@ -1,6 +1,6 @@
 # DriverID Database Generator
 
-Aplicación de escritorio para Windows que crea y edita la base de datos binaria de iButtons (llaves Dallas DS1990A) que los dispositivos LMU de CalAmp usan como lista de conductores autorizados.
+Aplicación de escritorio para Windows que crea y edita listas de conductores autorizados a partir de sus iButtons (llaves Dallas DS1990A). El archivo que genera es compatible con dispositivos LMU de CalAmp.
 
 Caso de uso típico: abrir la base que ya tiene un LMU, agregar las llaves de los conductores nuevos y generar el archivo actualizado.
 
