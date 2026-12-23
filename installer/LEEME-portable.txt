@@ -10,6 +10,9 @@ Para abrir la app: entrar en la carpeta "bin" y ejecutar "launcher.exe".
   trae. Si la ventana no se abre, instalarlo desde:
   https://developer.microsoft.com/microsoft-edge/webview2/
   (el "Evergreen Bootstrapper"; no pide permisos de administrador).
+- Para leer llaves con el lector hace falta el driver CH340. Si la app no detecta
+  el lector al conectarlo por USB, instalarlo desde:
+  https://www.wch-ic.com/downloads/CH341SER_EXE.html
 - Las preferencias (por ejemplo, el tema) se guardan en esta PC, en
   %LOCALAPPDATA%\com.driverid.database-generator
 - Para quitarla, borrar esta carpeta (y, si se quiere, la de arriba).
