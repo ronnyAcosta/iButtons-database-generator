@@ -17,5 +17,8 @@ Para abrir la app: entrar en la carpeta "bin" y ejecutar "launcher.exe".
   %LOCALAPPDATA%\com.driverid.database-generator
 - Para quitarla, borrar esta carpeta (y, si se quiere, la de arriba).
 
+Proyecto independiente, sin afiliación ni respaldo de CalAmp. Las licencias de
+la app y de sus componentes están en LICENSE.txt y LICENCIAS-TERCEROS.txt.
+
 Si se puede instalar, se recomienda usar el instalador (Setup), que además
 instala WebView2 automáticamente si falta.

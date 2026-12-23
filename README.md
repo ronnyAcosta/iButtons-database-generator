@@ -4,6 +4,8 @@ Aplicación de escritorio para Windows que crea y edita la base de datos binaria
 
 Caso de uso típico: abrir la base que ya tiene un LMU, agregar las llaves de los conductores nuevos y generar el archivo actualizado.
 
+> **Proyecto independiente.** No está afiliado a CalAmp ni cuenta con su respaldo. CalAmp y LMU se mencionan solo para indicar con qué dispositivos es compatible la app. Las marcas pertenecen a sus dueños.
+
 ## Qué hace
 
 - **Lee llaves con el lector** por puerto serial. Cada llave nueva entra en la lista y el lector enciende el LED verde; si ya estaba, enciende el rojo.
@@ -110,7 +112,7 @@ src/
   shared/     Funciones puras y tipos: CRC16, CRC8, formato del archivo, parser del lector, contrato RPC
   types/      Declaraciones mínimas de Electrobun para el typecheck
 installer/    Script de Inno Setup y LEEME de la versión portable
-scripts/      Build de Windows: icono en los .exe, instalador y portable
+scripts/      Build de Windows: icono en los .exe, instalador, portable y avisos de licencias
 ```
 
 La interfaz nunca toca el puerto serial ni el disco: todo pasa por `window.api` (`src/renderer/src/lib/api.ts`), que usa el RPC de Electrobun según el contrato de `src/shared/ipc.ts`.
@@ -126,4 +128,4 @@ La interfaz nunca toca el puerto serial ni el disco: todo pasa por `window.api` 
 
 ## Licencia
 
-[MIT](LICENSE)
+El código de este proyecto se publica con licencia [MIT](LICENSE). El instalador y el portable incluyen además `LICENCIAS-TERCEROS.txt`, con los avisos de los componentes que usa la app.

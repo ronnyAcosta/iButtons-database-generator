@@ -16,8 +16,17 @@
  * `Compress-Archive`, so it runs with windowsPowerShellEnv() (see windows-env.ts).
  */
 import { spawnSync, type SpawnSyncOptions } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { join, resolve } from 'node:path'
+import { buildThirdPartyNotices } from './third-party-notices.ts'
 import { getWebView2Bootstrapper } from './webview2-bootstrapper.ts'
 import { windowsPowerShellEnv } from './windows-env.ts'
 
@@ -84,6 +93,10 @@ if (!existsSync(join(appDir, 'bin', 'launcher.exe'))) {
   throw new Error(`El .tar.zst no trae bin/launcher.exe dentro de su carpeta de la app`)
 }
 console.log(`App descomprimida en ${appDir}`)
+
+// Both outputs carry the app's license and the notices of what it bundles.
+copyFileSync(join(ROOT, 'LICENSE'), join(appDir, 'LICENSE.txt'))
+writeFileSync(join(appDir, 'LICENCIAS-TERCEROS.txt'), buildThirdPartyNotices(ROOT))
 
 // Electrobun's console installer, replaced by the Inno Setup one.
 for (const name of readdirSync(ARTIFACTS_DIR)) {

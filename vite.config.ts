@@ -17,7 +17,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: resolve('out/renderer'),
-    emptyOutDir: true
+    emptyOutDir: true,
+    // .vite/license.md, used by scripts/third-party-notices.ts.
+    license: true
   },
   server: {
     // Must match DEV_SERVER_URL in src/bun/index.ts.
